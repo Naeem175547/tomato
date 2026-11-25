@@ -22,8 +22,7 @@ import { AuthModule } from "./auth/auth.module.js";
       }),
     }),
 
-    // global: JwtService works in every module, so AuthGuard
-    // from src/guards can be used anywhere without extra imports
+
     JwtModule.registerAsync({
       global: true,
       inject: [ConfigService],

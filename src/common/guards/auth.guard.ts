@@ -5,9 +5,9 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import type { AuthenticatedRequest, JwtPayload } from "../types/auth.types.js";
+import type { AuthenticatedRequest, JwtPayload } from "../../auth/types/auth.types.js";
 
-// Same job as isAuth middleware in the old Express code.
+
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(private readonly jwtService: JwtService) {}
