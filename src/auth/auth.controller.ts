@@ -8,9 +8,9 @@ import {
   Req,
   UseGuards,
 } from "@nestjs/common";
-import type { Role } from "../users/user.entity.js";
-import { AuthGuard } from "../guards/auth.guard.js";
-import type { AuthenticatedRequest } from "../guards/auth.guard.js";
+import { AuthGuard } from "../common/guards/auth.guard.js";
+import type { AuthenticatedRequest } from "../common/types/auth.types.js";
+import type { Role } from "../users/types/user.types.js";
 import { AuthService } from "./auth.service.js";
 
 @Controller("api/auth")
@@ -26,12 +26,12 @@ export class AuthController {
   @Put("add-role")
   @UseGuards(AuthGuard)
   addRole(@Req() req: AuthenticatedRequest, @Body("role") role: Role) {
-    return this.authService.addRole(req.user.sub, role);
+    return this.authService.addRole(req.user.user_id, role);
   }
 
   @Get("me")
   @UseGuards(AuthGuard)
   me(@Req() req: AuthenticatedRequest) {
-    return this.authService.me(req.user.sub);
+    return this.authService.me(req.user.user_id);
   }
 }
