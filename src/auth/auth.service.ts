@@ -72,7 +72,7 @@ export class AuthService {
     return { message: "Logged Success", token: this.signToken(user), user };
   }
 
-  async addRole(userId: string, role: Role) {
+  async addRole(userId: number, role: Role) {
     if (!allowedRoles.includes(role)) {
       throw new BadRequestException("Invalid role");
     }
@@ -85,7 +85,7 @@ export class AuthService {
     return { user, token: this.signToken(user) };
   }
 
-  async me(userId: string) {
+  async me(userId: number) {
     const user = await this.usersService.findById(userId);
     if (!user) {
       throw new NotFoundException("User not found");

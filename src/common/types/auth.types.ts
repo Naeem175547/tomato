@@ -2,7 +2,7 @@ import type { Request } from "express";
 import type { Role } from "../../users/types/user.types.js";
 
 export interface TokenUser {
-  id: string;
+  id: number;
   name: string;
   email: string;
   image: string;

@@ -11,7 +11,7 @@ export class UsersService {
     private readonly usersRepo: Repository<User>,
   ) {}
 
-  findById(id: string) {
+  findById(id: number) {
     return this.usersRepo.findOneBy({ id });
   }
 
@@ -24,7 +24,7 @@ export class UsersService {
     return this.usersRepo.save(user);
   }
 
-  async setRole(id: string, role: Role) {
+  async setRole(id: number, role: Role) {
     await this.usersRepo.update({ id }, { role });
     return this.findById(id);
   }
