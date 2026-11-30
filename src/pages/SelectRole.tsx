@@ -38,21 +38,36 @@ const SelectRole = ({ onRoleAdded }: Props) => {
   };
 
   return (
-    <div>
-      <h1>Choose your role</h1>
-      {roles.map((r) => (
+    <div className="flex min-h-screen items-center justify-center bg-white px-4">
+      <div className="w-full max-w-sm space-y-6">
+        <h1 className="text-center text-2xl font-bold">Choose your role</h1>
+
+        <div className="space-y-4">
+          {roles.map((r) => (
+            <button
+              key={r}
+              onClick={() => setRole(r)}
+              className={`w-full rounded-xl border px-4 py-3 text-sm font-medium capitalize transition ${
+                role === r
+                  ? "border-[#E23744] bg-[#E23744] text-white"
+                  : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              Continue as {r}
+            </button>
+          ))}
+        </div>
+
         <button
-          key={r}
-          onClick={() => setRole(r)}
-          style={{ fontWeight: role === r ? "bold" : "normal" }}
+          onClick={addRole}
+          disabled={!role || loading}
+          className="w-full rounded-xl bg-[#E23744] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#d32f3a] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
         >
-          Continue as {r}
+          {loading ? "Saving..." : "Next"}
         </button>
-      ))}
-      <button onClick={addRole} disabled={!role || loading}>
-        {loading ? "Saving..." : "Next"}
-      </button>
-      {error && <p>{error}</p>}
+
+        {error && <p className="text-center text-sm text-red-500">{error}</p>}
+      </div>
     </div>
   );
 };
