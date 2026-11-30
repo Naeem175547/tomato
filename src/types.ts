@@ -1,0 +1,20 @@
+export type Role = "customer" | "rider" | "seller" | "admin";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  image: string;
+  role: Role | null;
+}
+
+export interface LoginResponse {
+  message: string;
+  token: string;
+  user: User;
+}
+
+export interface AddRoleResponse {
+  token: string;
+  user: User;
+}
