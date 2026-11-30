@@ -22,7 +22,8 @@ export class AuthGuard implements CanActivate {
     const token = authHeader.split(" ")[1];
 
     try {
-      req.user = await this.jwtService.verifyAsync<JwtPayload>(token);
+      const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+      req.user = payload.user;
     } catch {
       throw new UnauthorizedException("Please Login - Invalid token");
     }

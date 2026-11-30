@@ -13,7 +13,7 @@ import type { Role } from "../users/types/user.types.js";
 import { User } from "../users/user.entity.js";
 import { UsersService } from "../users/users.service.js";
 
-// admin is not here: nobody can make themselves admin
+
 const allowedRoles: Role[] = ["customer", "rider", "seller"];
 
 @Injectable()
@@ -38,7 +38,7 @@ export class AuthService {
       throw new BadRequestException("Authorization code is required");
     }
 
-    // 1. trade the code from the frontend for Google tokens
+
     let tokens;
     try {
       ({ tokens } = await this.google.getToken(code));
@@ -50,7 +50,7 @@ export class AuthService {
       throw new UnauthorizedException("Google did not return an id token");
     }
 
-    // 2. id_token already holds email, name, picture; verify it is real
+
     const ticket = await this.google.verifyIdToken({
       idToken: tokens.id_token,
     });
@@ -59,7 +59,7 @@ export class AuthService {
       throw new UnauthorizedException("Google account has no email");
     }
 
-    // 3. find the user, or create them on first login
+
     let user = await this.usersService.findByEmail(profile.email);
     if (!user) {
       user = await this.usersService.create({
@@ -94,7 +94,15 @@ export class AuthService {
   }
 
   private signToken(user: User) {
-    const payload: JwtPayload = { user_id: user.id };
+    const payload: JwtPayload = {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image,
+        role: user.role,
+      },
+    };
     return this.jwtService.sign(payload);
   }
 }

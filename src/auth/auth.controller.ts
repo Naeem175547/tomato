@@ -26,12 +26,12 @@ export class AuthController {
   @Put("add-role")
   @UseGuards(AuthGuard)
   addRole(@Req() req: AuthenticatedRequest, @Body("role") role: Role) {
-    return this.authService.addRole(req.user.user_id, role);
+    return this.authService.addRole(req.user.id, role);
   }
 
   @Get("me")
   @UseGuards(AuthGuard)
   me(@Req() req: AuthenticatedRequest) {
-    return this.authService.me(req.user.user_id);
+    return this.authService.me(req.user.id);
   }
 }
