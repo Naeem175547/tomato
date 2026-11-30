@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import SelectRole from "./pages/SelectRole.tsx";
@@ -6,13 +7,14 @@ import type { User } from "./types.ts";
 
 interface GuardProps {
   user: User | null;
+  children: ReactNode;
 }
 
-const PublicRoute = ({ user }: GuardProps) => {
-  return user ? <Navigate to="/" replace /> : <Outlet />;
+const PublicRoute = ({ user, children }: GuardProps) => {
+  return user ? <Navigate to="/" replace /> : children;
 };
 
-const ProtectedRoute = ({ user }: GuardProps) => {
+const ProtectedRoute = ({ user, children }: GuardProps) => {
   const { pathname } = useLocation();
 
   if (!user) {
@@ -27,7 +29,7 @@ const ProtectedRoute = ({ user }: GuardProps) => {
     return <Navigate to="/" replace />;
   }
 
-  return <Outlet />;
+  return children;
 };
 
 interface Props {
@@ -38,17 +40,32 @@ interface Props {
 const AppRoutes = ({ user, setUser }: Props) => {
   return (
     <Routes>
-      <Route element={<PublicRoute user={user} />}>
-        <Route path="/login" element={<Login onLogin={setUser} />} />
-      </Route>
+      <Route
+        path="/login"
+        element={
+          <PublicRoute user={user}>
+            <Login onLogin={setUser} />
+          </PublicRoute>
+        }
+      />
 
-      <Route element={<ProtectedRoute user={user} />}>
-        <Route path="/" element={user && <Home user={user} />} />
-        <Route
-          path="/select-role"
-          element={<SelectRole onRoleAdded={setUser} />}
-        />
-      </Route>
+      <Route
+        path="/select-role"
+        element={
+          <ProtectedRoute user={user}>
+            <SelectRole onRoleAdded={setUser} />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute user={user}>
+            {user && <Home user={user} />}
+          </ProtectedRoute>
+        }
+      />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
