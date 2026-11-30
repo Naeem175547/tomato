@@ -3,9 +3,6 @@ import type { Role } from "../../users/types/user.types.js";
 
 export interface TokenUser {
   id: number;
-  name: string;
-  email: string;
-  image: string;
   role: Role | null;
 }
 
