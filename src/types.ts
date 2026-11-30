@@ -1,7 +1,7 @@
 export type Role = "customer" | "rider" | "seller" | "admin";
 
 export interface User {
-  id: string;
+  id: number;
   name: string;
   email: string;
   image: string;

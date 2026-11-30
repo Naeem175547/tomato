@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Account from "./pages/Account.tsx";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import SelectRole from "./pages/SelectRole.tsx";
@@ -34,10 +35,15 @@ const ProtectedRoute = ({ user, children }: GuardProps) => {
 
 interface Props {
   user: User | null;
-  setUser: (user: User) => void;
+  setUser: (user: User | null) => void;
 }
 
 const AppRoutes = ({ user, setUser }: Props) => {
+  const logout = () => {
+    localStorage.removeItem("token");
+    setUser(null);
+  };
+
   return (
     <Routes>
       <Route
@@ -63,6 +69,15 @@ const AppRoutes = ({ user, setUser }: Props) => {
         element={
           <ProtectedRoute user={user}>
             {user && <Home user={user} />}
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/account"
+        element={
+          <ProtectedRoute user={user}>
+            {user && <Account user={user} onLogout={logout} />}
           </ProtectedRoute>
         }
       />

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { User } from "../types.ts";
 
 interface Props {
@@ -10,6 +11,7 @@ const Home = ({ user }: Props) => {
       <h2>Welcome {user.name}</h2>
       <p>{user.email}</p>
       <p>Role: {user.role}</p>
+      <Link to="/account">Account</Link>
     </div>
   );
 };
