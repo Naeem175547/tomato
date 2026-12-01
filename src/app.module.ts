@@ -1,9 +1,12 @@
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { GraphQLModule } from '@nestjs/graphql';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { RestaurantModule } from './restaurant/restaurant.module.js';
 
 @Module({
   imports: [
@@ -30,6 +33,14 @@ import { AppService } from './app.service.js';
         secret: config.getOrThrow<string>('JWT_SEC'),
       }),
     }),
+
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: true,
+      context: ({ req }: { req: unknown }) => ({ req }),
+    }),
+
+    RestaurantModule,
   ],
   controllers: [AppController],
   providers: [AppService],

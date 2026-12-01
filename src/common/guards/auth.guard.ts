@@ -4,6 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { GqlExecutionContext, type GqlContextType } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
 import type {
   AuthenticatedRequest,
@@ -15,7 +16,12 @@ export class AuthGuard implements CanActivate {
   constructor(private readonly jwtService: JwtService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const req = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const req =
+      context.getType<GqlContextType>() === 'graphql'
+        ? GqlExecutionContext.create(context).getContext<{
+            req: AuthenticatedRequest;
+          }>().req
+        : context.switchToHttp().getRequest<AuthenticatedRequest>();
     const authHeader = req.headers.authorization;
 
     if (!authHeader?.startsWith('Bearer ')) {
