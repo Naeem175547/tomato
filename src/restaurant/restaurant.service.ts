@@ -6,7 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { TokenUser } from '../common/types/auth.types.js';
-import { CreateRestaurantDto } from './dto/create-restaurant.dto.js';
+import { CreateRestaurantInput } from './dto/create-restaurant.input.js';
 import { Restaurant } from './restaurant.entity.js';
 
 @Injectable()
@@ -16,17 +16,16 @@ export class RestaurantService {
     private readonly restaurantRepo: Repository<Restaurant>,
   ) {}
 
-  async create(user: TokenUser, body: CreateRestaurantDto) {
+  createRestaurant(user: TokenUser, input: CreateRestaurantInput) {
     if (user.role !== 'seller') {
       throw new ForbiddenException('Only sellers can add a restaurant');
     }
 
-    const { name, description, phone, formattedAddress } = body;
-    const latitude = Number(body.latitude);
-    const longitude = Number(body.longitude);
+    const { name, description, phone, latitude, longitude, formattedAddress } =
+      input;
 
-    if (!name || !phone || Number.isNaN(latitude) || Number.isNaN(longitude)) {
-      throw new BadRequestException('Please give all details');
+    if (!name.trim() || !phone.trim()) {
+      throw new BadRequestException('Name and phone are required');
     }
 
     const restaurant = this.restaurantRepo.create({
@@ -39,13 +38,10 @@ export class RestaurantService {
       ownerId: user.id,
     });
 
-    return {
-      message: 'Restaurant created successfully',
-      restaurant: await this.restaurantRepo.save(restaurant),
-    };
+    return this.restaurantRepo.save(restaurant);
   }
 
-  findMine(user: TokenUser) {
+  getMyRestaurants(user: TokenUser) {
     if (user.role !== 'seller') {
       throw new ForbiddenException('Only sellers have restaurants');
     }
