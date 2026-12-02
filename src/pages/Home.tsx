@@ -17,12 +17,23 @@ const Home = ({ user }: Props) => {
           <p className="text-xs capitalize text-gray-400">{user.role}</p>
         </div>
 
-        <Link
-          to="/account"
-          className="inline-block rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d32f3a]"
-        >
-          Account
-        </Link>
+        <div className="flex gap-3">
+          <Link
+            to="/account"
+            className="inline-block rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d32f3a]"
+          >
+            Account
+          </Link>
+
+          {user.role === "seller" && (
+            <Link
+              to="/my-restaurants"
+              className="inline-block rounded-lg border border-[#E23744] px-4 py-2 text-sm font-semibold text-[#E23744] hover:bg-red-50"
+            >
+              My Restaurants
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

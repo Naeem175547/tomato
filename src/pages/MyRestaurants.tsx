@@ -1,0 +1,89 @@
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { restaurantService } from "../config.ts";
+import { MY_RESTAURANTS } from "../graphql/restaurant/queries.ts";
+import type { Restaurant } from "../types.ts";
+
+interface MyRestaurantsResponse {
+  data: { myRestaurants: Restaurant[] } | null;
+  errors?: { message: string }[];
+}
+
+const MyRestaurants = () => {
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    axios
+      .post<MyRestaurantsResponse>(
+        `${restaurantService}/graphql`,
+        { query: MY_RESTAURANTS },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        },
+      )
+      .then(({ data }) => {
+        if (data.errors) {
+          setError(data.errors[0].message);
+        } else {
+          setRestaurants(data.data?.myRestaurants ?? []);
+        }
+      })
+      .catch(() => setError("Could not load restaurants"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gray-50 px-4 py-6">
+      <div className="mx-auto max-w-2xl space-y-4">
+        <h1 className="text-2xl font-bold">My Restaurants</h1>
+
+        {loading && <p className="text-gray-500">Loading...</p>}
+
+        {error && <p className="text-red-500">{error}</p>}
+
+        {!loading && !error && restaurants.length === 0 && (
+          <p className="text-gray-500">No restaurants yet</p>
+        )}
+
+        {restaurants.map((r) => (
+          <div key={r.id} className="space-y-2 rounded-lg bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">{r.name}</h2>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                  r.isOpen
+                    ? "bg-green-100 text-green-700"
+                    : "bg-gray-100 text-gray-600"
+                }`}
+              >
+                {r.isOpen ? "Open" : "Closed"}
+              </span>
+            </div>
+
+            {r.description && (
+              <p className="text-sm text-gray-600">{r.description}</p>
+            )}
+
+            {r.formattedAddress && (
+              <p className="text-sm text-gray-500">{r.formattedAddress}</p>
+            )}
+
+            <p
+              className={`text-xs font-medium ${
+                r.isVerified ? "text-green-600" : "text-yellow-600"
+              }`}
+            >
+              {r.isVerified ? "Verified" : "Waiting for admin verification"}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default MyRestaurants;

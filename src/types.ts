@@ -18,3 +18,12 @@ export interface AddRoleResponse {
   token: string;
   user: User;
 }
+
+export interface Restaurant {
+  id: number;
+  name: string;
+  description: string | null;
+  formattedAddress: string | null;
+  isOpen: boolean;
+  isVerified: boolean;
+}
