@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useCreateRestaurant } from "./hooks/useCreateRestaurant.ts";
 
 const AddRestaurant = () => {
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [description, setDescription] = useState("");
@@ -10,6 +12,9 @@ const AddRestaurant = () => {
   const [address, setAddress] = useState("");
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
+  const [formError, setFormError] = useState("");
+
+  const { createRestaurant, loading, error } = useCreateRestaurant();
 
   const getLocation = () => {
     if (!navigator.geolocation) {
@@ -46,9 +51,33 @@ const AddRestaurant = () => {
     );
   };
 
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+
+    if (latitude === null || longitude === null) {
+      setFormError("Please use your current location first");
+      return;
+    }
+
+    try {
+      await createRestaurant({
+        name,
+        phone,
+        description: description || undefined,
+        latitude,
+        longitude,
+        formattedAddress: address || undefined,
+      });
+      navigate("/my-restaurants");
+    } catch {
+      return;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6">
-      <div className="mx-auto max-w-2xl space-y-4">
+      <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-4">
         <h1 className="text-2xl font-bold">Add Restaurant</h1>
 
         <div className="space-y-4 rounded-lg bg-white p-4 shadow-sm">
@@ -57,6 +86,7 @@ const AddRestaurant = () => {
             placeholder="Restaurant name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            required
             className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
           />
 
@@ -65,6 +95,7 @@ const AddRestaurant = () => {
             placeholder="Phone number"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
+            required
             className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
           />
 
@@ -95,10 +126,22 @@ const AddRestaurant = () => {
           )}
         </div>
 
+        {(formError || error) && (
+          <p className="text-sm text-red-500">{formError || error?.message}</p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-lg bg-[#E23744] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d32f3a] disabled:opacity-50"
+        >
+          {loading ? "Saving..." : "Add Restaurant"}
+        </button>
+
         <Link to="/my-restaurants" className="text-sm text-[#E23744] hover:underline">
           Back to My Restaurants
         </Link>
-      </div>
+      </form>
     </div>
   );
 };
