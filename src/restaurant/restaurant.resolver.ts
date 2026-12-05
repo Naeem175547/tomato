@@ -3,6 +3,7 @@ import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { CreateRestaurantInput } from './dto/create-restaurant.input.js';
+import { UpdateRestaurantInput } from './dto/update-restaurant.input.js';
 import { Restaurant } from './restaurant.entity.js';
 import { RestaurantService } from './restaurant.service.js';
 
@@ -34,5 +35,16 @@ export class RestaurantResolver {
     @Args('isOpen') isOpen: boolean,
   ) {
     return this.restaurantService.setRestaurantOpen(req.user, id, isOpen);
+  }
+
+  @Mutation(() => Restaurant)
+  @UseGuards(AuthGuard)
+  updateRestaurant(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('id', { type: () => Int }) id: number,
+    @Args('input', { type: () => UpdateRestaurantInput })
+    input: UpdateRestaurantInput,
+  ) {
+    return this.restaurantService.updateRestaurant(req.user, id, input);
   }
 }

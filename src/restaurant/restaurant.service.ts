@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { TokenUser } from '../common/types/auth.types.js';
 import { CreateRestaurantInput } from './dto/create-restaurant.input.js';
+import { UpdateRestaurantInput } from './dto/update-restaurant.input.js';
 import { Restaurant } from './restaurant.entity.js';
 
 @Injectable()
@@ -71,6 +72,46 @@ export class RestaurantService {
     }
 
     restaurant.isOpen = isOpen;
+    return this.restaurantRepo.save(restaurant);
+  }
+
+  async updateRestaurant(
+    user: TokenUser,
+    id: number,
+    input: UpdateRestaurantInput,
+  ) {
+    if (user.role !== 'seller') {
+      throw new ForbiddenException('Only sellers can edit a restaurant');
+    }
+
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id,
+      ownerId: user.id,
+      status: true,
+    });
+
+    if (!restaurant) {
+      throw new NotFoundException('Restaurant not found');
+    }
+
+    if (input.name != null) {
+      if (!input.name.trim()) {
+        throw new BadRequestException('Name cannot be empty');
+      }
+      restaurant.name = input.name;
+    }
+
+    if (input.phone != null) {
+      if (!input.phone.trim()) {
+        throw new BadRequestException('Phone cannot be empty');
+      }
+      restaurant.phone = input.phone;
+    }
+
+    if (input.description !== undefined) {
+      restaurant.description = input.description || null;
+    }
+
     return this.restaurantRepo.save(restaurant);
   }
 }
