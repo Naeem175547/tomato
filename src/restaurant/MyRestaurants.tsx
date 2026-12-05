@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { restaurantService } from "../config.ts";
 import { MY_RESTAURANTS } from "../graphql/restaurant/queries.ts";
 import type { Restaurant } from "../types.ts";
@@ -39,7 +40,15 @@ const MyRestaurants = () => {
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6">
       <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="text-2xl font-bold">My Restaurants</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">My Restaurants</h1>
+          <Link
+            to="/add-restaurant"
+            className="rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d32f3a]"
+          >
+            Add Restaurant
+          </Link>
+        </div>
 
         {loading && <p className="text-gray-500">Loading...</p>}
 
