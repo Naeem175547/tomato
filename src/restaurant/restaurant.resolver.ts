@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { CreateRestaurantInput } from './dto/create-restaurant.input.js';
@@ -24,5 +24,15 @@ export class RestaurantResolver {
     input: CreateRestaurantInput,
   ) {
     return this.restaurantService.createRestaurant(req.user, input);
+  }
+
+  @Mutation(() => Restaurant)
+  @UseGuards(AuthGuard)
+  setRestaurantOpen(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('id', { type: () => Int }) id: number,
+    @Args('isOpen') isOpen: boolean,
+  ) {
+    return this.restaurantService.setRestaurantOpen(req.user, id, isOpen);
   }
 }

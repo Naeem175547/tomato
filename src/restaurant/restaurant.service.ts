@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -50,5 +51,26 @@ export class RestaurantService {
       where: { ownerId: user.id, status: true },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  async setRestaurantOpen(user: TokenUser, id: number, isOpen: boolean) {
+    if (user.role !== 'seller') {
+      throw new ForbiddenException(
+        'Only sellers can open or close a restaurant',
+      );
+    }
+
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id,
+      ownerId: user.id,
+      status: true,
+    });
+
+    if (!restaurant) {
+      throw new NotFoundException('Restaurant not found');
+    }
+
+    restaurant.isOpen = isOpen;
+    return this.restaurantRepo.save(restaurant);
   }
 }
