@@ -52,4 +52,20 @@ export class MenuItemService {
 
     return this.menuItemRepo.save(item);
   }
+
+  async getMenuItems(restaurantId: number) {
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id: restaurantId,
+      status: true,
+    });
+
+    if (!restaurant) {
+      throw new NotFoundException('Restaurant not found');
+    }
+
+    return this.menuItemRepo.find({
+      where: { restaurantId, status: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
 }

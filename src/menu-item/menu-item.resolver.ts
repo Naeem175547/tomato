@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { CreateMenuItemInput } from './dto/create-menu-item.input.js';
@@ -9,6 +9,14 @@ import { MenuItemService } from './menu-item.service.js';
 @Resolver(() => MenuItem)
 export class MenuItemResolver {
   constructor(private readonly menuItemService: MenuItemService) {}
+
+  @Query(() => [MenuItem])
+  @UseGuards(AuthGuard)
+  menuItems(
+    @Args('restaurantId', { type: () => Int }) restaurantId: number,
+  ) {
+    return this.menuItemService.getMenuItems(restaurantId);
+  }
 
   @Mutation(() => MenuItem)
   @UseGuards(AuthGuard)
