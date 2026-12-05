@@ -1,6 +1,29 @@
-import { useState, type FormEvent } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import { useState } from "react";
+import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import { Link, useNavigate } from "react-router-dom";
 import { useCreateRestaurant } from "./hooks/useCreateRestaurant.ts";
+
+L.Icon.Default.mergeOptions({
+  iconUrl: markerIcon,
+  iconRetinaUrl: markerIcon2x,
+  shadowUrl: markerShadow,
+});
+
+const ClickToMovePin = ({
+  onPick,
+}: {
+  onPick: (lat: number, lng: number) => void;
+}) => {
+  useMapEvents({
+    click: (e) => onPick(e.latlng.lat, e.latlng.lng),
+  });
+  return null;
+};
 
 const AddRestaurant = () => {
   const navigate = useNavigate();
@@ -10,11 +33,31 @@ const AddRestaurant = () => {
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [address, setAddress] = useState("");
+  const [accuracy, setAccuracy] = useState<number | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [formError, setFormError] = useState("");
 
   const { createRestaurant, loading, error } = useCreateRestaurant();
+
+  const findAddress = async (lat: number, lng: number) => {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+      );
+      const data = await res.json();
+      setAddress(data.display_name ?? "");
+    } catch {
+      setAddress("");
+    }
+  };
+
+  const pickOnMap = (lat: number, lng: number) => {
+    setLatitude(lat);
+    setLongitude(lng);
+    setAccuracy(null);
+    findAddress(lat, lng);
+  };
 
   const getLocation = () => {
     if (!navigator.geolocation) {
@@ -31,27 +74,19 @@ const AddRestaurant = () => {
         const lng = position.coords.longitude;
         setLatitude(lat);
         setLongitude(lng);
-
-        try {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
-          );
-          const data = await res.json();
-          setAddress(data.display_name ?? "");
-        } catch {
-          setAddress("");
-        } finally {
-          setLocating(false);
-        }
+        setAccuracy(Math.round(position.coords.accuracy));
+        await findAddress(lat, lng);
+        setLocating(false);
       },
       () => {
         setLocationError("Please allow location access");
         setLocating(false);
       },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
     setFormError("");
 
@@ -116,9 +151,34 @@ const AddRestaurant = () => {
           </button>
 
           {latitude !== null && longitude !== null && (
-            <p className="text-sm text-gray-600">
-              {address || `${latitude}, ${longitude}`}
-            </p>
+            <MapContainer
+              center={[latitude, longitude]}
+              zoom={16}
+              className="h-64 w-full rounded-lg"
+            >
+              <TileLayer
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution="&copy; OpenStreetMap contributors"
+              />
+              <Marker position={[latitude, longitude]} />
+              <ClickToMovePin onPick={pickOnMap} />
+            </MapContainer>
+          )}
+
+          {latitude !== null && longitude !== null && (
+            <div className="space-y-1">
+              <textarea
+                placeholder="Restaurant address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+              />
+              <p className="text-xs text-gray-500">
+                {accuracy !== null
+                  ? `Browser guess, accurate to about ${accuracy} m. Click your exact place on the map.`
+                  : "Pin set by you on the map."}
+              </p>
+            </div>
           )}
 
           {locationError && (
@@ -138,7 +198,10 @@ const AddRestaurant = () => {
           {loading ? "Saving..." : "Add Restaurant"}
         </button>
 
-        <Link to="/my-restaurants" className="text-sm text-[#E23744] hover:underline">
+        <Link
+          to="/my-restaurants"
+          className="text-sm text-[#E23744] hover:underline"
+        >
           Back to My Restaurants
         </Link>
       </form>
