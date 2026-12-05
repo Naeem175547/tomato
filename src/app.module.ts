@@ -6,6 +6,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { MenuItemModule } from './menu-item/menu-item.module.js';
 import { RestaurantModule } from './restaurant/restaurant.module.js';
 
 @Module({
@@ -41,6 +42,7 @@ import { RestaurantModule } from './restaurant/restaurant.module.js';
     }),
 
     RestaurantModule,
+    MenuItemModule,
   ],
   controllers: [AppController],
   providers: [AppService],
