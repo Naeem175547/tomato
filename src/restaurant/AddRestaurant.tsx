@@ -3,8 +3,14 @@ import "leaflet/dist/leaflet.css";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
-import { useState } from "react";
-import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
+import { useEffect, useState } from "react";
+import {
+  MapContainer,
+  Marker,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import { Link, useNavigate } from "react-router-dom";
 import { useCreateRestaurant } from "./hooks/useCreateRestaurant.ts";
 
@@ -24,6 +30,21 @@ const ClickToMovePin = ({
   });
   return null;
 };
+
+const MoveMapTo = ({ lat, lng }: { lat: number; lng: number }) => {
+  const map = useMap();
+  useEffect(() => {
+    map.setView([lat, lng], map.getZoom());
+  }, [lat, lng, map]);
+  return null;
+};
+
+interface PlaceResult {
+  place_id: number;
+  display_name: string;
+  lat: string;
+  lon: string;
+}
 
 const AddRestaurant = () => {
   const navigate = useNavigate();
@@ -50,6 +71,31 @@ const AddRestaurant = () => {
     } catch {
       setAddress("");
     }
+  };
+
+  const [search, setSearch] = useState("");
+  const [results, setResults] = useState<PlaceResult[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  const searchPlace = async () => {
+    if (!search.trim()) return;
+    setSearching(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=in&q=${encodeURIComponent(search)}`,
+      );
+      setResults(await res.json());
+    } catch {
+      setResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const choosePlace = (place: PlaceResult) => {
+    setResults([]);
+    setSearch(place.display_name);
+    pickOnMap(Number(place.lat), Number(place.lon));
   };
 
   const pickOnMap = (lat: number, lng: number) => {
@@ -141,6 +187,46 @@ const AddRestaurant = () => {
             className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
           />
 
+          <div className="flex gap-2">
+            <input
+              type="text"
+              placeholder="Search area or street, e.g. Bijnor"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  searchPlace();
+                }
+              }}
+              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+            />
+            <button
+              type="button"
+              onClick={searchPlace}
+              disabled={searching}
+              className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900 disabled:opacity-50"
+            >
+              {searching ? "..." : "Search"}
+            </button>
+          </div>
+
+          {results.length > 0 && (
+            <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+              {results.map((place) => (
+                <li key={place.place_id}>
+                  <button
+                    type="button"
+                    onClick={() => choosePlace(place)}
+                    className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                  >
+                    {place.display_name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
           <button
             type="button"
             onClick={getLocation}
@@ -162,6 +248,7 @@ const AddRestaurant = () => {
               />
               <Marker position={[latitude, longitude]} />
               <ClickToMovePin onPick={pickOnMap} />
+              <MoveMapTo lat={latitude} lng={longitude} />
             </MapContainer>
           )}
 

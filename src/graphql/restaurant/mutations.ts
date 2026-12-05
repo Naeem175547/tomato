@@ -8,3 +8,12 @@ export const CREATE_RESTAURANT = gql`
     }
   }
 `;
+
+export const SET_RESTAURANT_OPEN = gql`
+  mutation SetRestaurantOpen($id: Int!, $isOpen: Boolean!) {
+    setRestaurantOpen(id: $id, isOpen: $isOpen) {
+      id
+      isOpen
+    }
+  }
+`;

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { restaurantService } from "../config.ts";
 import { MY_RESTAURANTS } from "../graphql/restaurant/queries.ts";
 import type { Restaurant } from "../types.ts";
+import { useSetRestaurantOpen } from "./hooks/useSetRestaurantOpen.ts";
 
 interface MyRestaurantsResponse {
   data: { myRestaurants: Restaurant[] } | null;
@@ -14,6 +15,24 @@ const MyRestaurants = () => {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const { setRestaurantOpen, error: openError } = useSetRestaurantOpen();
+
+  const toggleOpen = async (restaurant: Restaurant) => {
+    setBusyId(restaurant.id);
+    try {
+      await setRestaurantOpen(restaurant.id, !restaurant.isOpen);
+      setRestaurants((list) =>
+        list.map((r) =>
+          r.id === restaurant.id ? { ...r, isOpen: !restaurant.isOpen } : r,
+        ),
+      );
+    } catch {
+      return;
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   useEffect(() => {
     axios
@@ -54,6 +73,8 @@ const MyRestaurants = () => {
 
         {error && <p className="text-red-500">{error}</p>}
 
+        {openError && <p className="text-red-500">{openError.message}</p>}
+
         {!loading && !error && restaurants.length === 0 && (
           <p className="text-gray-500">No restaurants yet</p>
         )}
@@ -88,6 +109,23 @@ const MyRestaurants = () => {
             >
               {r.isVerified ? "Verified" : "Waiting for admin verification"}
             </p>
+
+            <button
+              type="button"
+              onClick={() => toggleOpen(r)}
+              disabled={busyId === r.id}
+              className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
+                r.isOpen
+                  ? "bg-gray-600 hover:bg-gray-700"
+                  : "bg-green-600 hover:bg-green-700"
+              }`}
+            >
+              {busyId === r.id
+                ? "Saving..."
+                : r.isOpen
+                  ? "Close Restaurant"
+                  : "Open Restaurant"}
+            </button>
           </div>
         ))}
       </div>
