@@ -1,10 +1,99 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const AddRestaurant = () => {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [description, setDescription] = useState("");
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [address, setAddress] = useState("");
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
+
+  const getLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError("Location is not supported in this browser");
+      return;
+    }
+
+    setLocating(true);
+    setLocationError("");
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        setLatitude(lat);
+        setLongitude(lng);
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+          );
+          const data = await res.json();
+          setAddress(data.display_name ?? "");
+        } catch {
+          setAddress("");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocationError("Please allow location access");
+        setLocating(false);
+      },
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6">
       <div className="mx-auto max-w-2xl space-y-4">
         <h1 className="text-2xl font-bold">Add Restaurant</h1>
+
+        <div className="space-y-4 rounded-lg bg-white p-4 shadow-sm">
+          <input
+            type="text"
+            placeholder="Restaurant name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+          />
+
+          <input
+            type="tel"
+            placeholder="Phone number"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+          />
+
+          <textarea
+            placeholder="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+          />
+
+          <button
+            type="button"
+            onClick={getLocation}
+            disabled={locating}
+            className="w-full rounded-lg border border-[#E23744] px-4 py-2 text-sm font-semibold text-[#E23744] hover:bg-red-50 disabled:opacity-50"
+          >
+            {locating ? "Finding location..." : "Use my current location"}
+          </button>
+
+          {latitude !== null && longitude !== null && (
+            <p className="text-sm text-gray-600">
+              {address || `${latitude}, ${longitude}`}
+            </p>
+          )}
+
+          {locationError && (
+            <p className="text-sm text-red-500">{locationError}</p>
+          )}
+        </div>
 
         <Link to="/my-restaurants" className="text-sm text-[#E23744] hover:underline">
           Back to My Restaurants
