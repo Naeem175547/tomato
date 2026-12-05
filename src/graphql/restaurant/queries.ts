@@ -3,6 +3,7 @@ export const MY_RESTAURANTS = `
     myRestaurants {
       id
       name
+      phone
       description
       formattedAddress
       isOpen

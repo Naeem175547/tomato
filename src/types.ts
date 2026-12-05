@@ -22,6 +22,7 @@ export interface AddRoleResponse {
 export interface Restaurant {
   id: number;
   name: string;
+  phone: string;
   description: string | null;
   formattedAddress: string | null;
   isOpen: boolean;

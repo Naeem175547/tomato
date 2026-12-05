@@ -5,6 +5,7 @@ import { restaurantService } from "../config.ts";
 import { MY_RESTAURANTS } from "../graphql/restaurant/queries.ts";
 import type { Restaurant } from "../types.ts";
 import { useSetRestaurantOpen } from "./hooks/useSetRestaurantOpen.ts";
+import { useUpdateRestaurant } from "./hooks/useUpdateRestaurant.ts";
 
 interface MyRestaurantsResponse {
   data: { myRestaurants: Restaurant[] } | null;
@@ -17,6 +18,47 @@ const MyRestaurants = () => {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
   const { setRestaurantOpen, error: openError } = useSetRestaurantOpen();
+  const { updateRestaurant, error: updateError } = useUpdateRestaurant();
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+
+  const startEdit = (restaurant: Restaurant) => {
+    setEditingId(restaurant.id);
+    setEditName(restaurant.name);
+    setEditPhone(restaurant.phone);
+    setEditDescription(restaurant.description ?? "");
+  };
+
+  const saveEdit = async (id: number) => {
+    setBusyId(id);
+    try {
+      await updateRestaurant(id, {
+        name: editName,
+        phone: editPhone,
+        description: editDescription,
+      });
+      setRestaurants((list) =>
+        list.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                name: editName,
+                phone: editPhone,
+                description: editDescription || null,
+              }
+            : r,
+        ),
+      );
+      setEditingId(null);
+    } catch {
+      return;
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const toggleOpen = async (restaurant: Restaurant) => {
     setBusyId(restaurant.id);
@@ -75,6 +117,8 @@ const MyRestaurants = () => {
 
         {openError && <p className="text-red-500">{openError.message}</p>}
 
+        {updateError && <p className="text-red-500">{updateError.message}</p>}
+
         {!loading && !error && restaurants.length === 0 && (
           <p className="text-gray-500">No restaurants yet</p>
         )}
@@ -94,8 +138,53 @@ const MyRestaurants = () => {
               </span>
             </div>
 
-            {r.description && (
-              <p className="text-sm text-gray-600">{r.description}</p>
+            {editingId === r.id ? (
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Restaurant name"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+                />
+                <input
+                  type="tel"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  placeholder="Phone number"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+                />
+                <textarea
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  placeholder="Description"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => saveEdit(r.id)}
+                    disabled={busyId === r.id}
+                    className="rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d32f3a] disabled:opacity-50"
+                  >
+                    {busyId === r.id ? "Saving..." : "Save"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingId(null)}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-sm text-gray-500">{r.phone}</p>
+                {r.description && (
+                  <p className="text-sm text-gray-600">{r.description}</p>
+                )}
+              </>
             )}
 
             {r.formattedAddress && (
@@ -110,22 +199,34 @@ const MyRestaurants = () => {
               {r.isVerified ? "Verified" : "Waiting for admin verification"}
             </p>
 
-            <button
-              type="button"
-              onClick={() => toggleOpen(r)}
-              disabled={busyId === r.id}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
-                r.isOpen
-                  ? "bg-gray-600 hover:bg-gray-700"
-                  : "bg-green-600 hover:bg-green-700"
-              }`}
-            >
-              {busyId === r.id
-                ? "Saving..."
-                : r.isOpen
-                  ? "Close Restaurant"
-                  : "Open Restaurant"}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => toggleOpen(r)}
+                disabled={busyId === r.id}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
+                  r.isOpen
+                    ? "bg-gray-600 hover:bg-gray-700"
+                    : "bg-green-600 hover:bg-green-700"
+                }`}
+              >
+                {busyId === r.id
+                  ? "Saving..."
+                  : r.isOpen
+                    ? "Close Restaurant"
+                    : "Open Restaurant"}
+              </button>
+
+              {editingId !== r.id && (
+                <button
+                  type="button"
+                  onClick={() => startEdit(r)}
+                  className="rounded-lg border border-[#E23744] px-4 py-2 text-sm font-semibold text-[#E23744] hover:bg-red-50"
+                >
+                  Edit
+                </button>
+              )}
+            </div>
           </div>
         ))}
       </div>

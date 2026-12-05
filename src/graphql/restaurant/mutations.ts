@@ -17,3 +17,14 @@ export const SET_RESTAURANT_OPEN = gql`
     }
   }
 `;
+
+export const UPDATE_RESTAURANT = gql`
+  mutation UpdateRestaurant($id: Int!, $input: UpdateRestaurantInput!) {
+    updateRestaurant(id: $id, input: $input) {
+      id
+      name
+      phone
+      description
+    }
+  }
+`;
