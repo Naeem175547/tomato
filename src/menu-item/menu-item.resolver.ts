@@ -37,4 +37,13 @@ export class MenuItemResolver {
   ) {
     return this.menuItemService.setMenuItemAvailable(req.user, id, isAvailable);
   }
+
+  @Mutation(() => MenuItem)
+  @UseGuards(AuthGuard)
+  deleteMenuItem(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    return this.menuItemService.deleteMenuItem(req.user, id);
+  }
 }

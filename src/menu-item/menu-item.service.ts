@@ -95,4 +95,27 @@ export class MenuItemService {
     item.isAvailable = isAvailable;
     return this.menuItemRepo.save(item);
   }
+
+  async deleteMenuItem(user: TokenUser, id: number) {
+    if (user.role !== 'seller') {
+      throw new ForbiddenException('Only sellers can delete menu items');
+    }
+
+    const item = await this.menuItemRepo.findOneBy({ id, status: true });
+    if (!item) {
+      throw new NotFoundException('Menu item not found');
+    }
+
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id: item.restaurantId,
+      ownerId: user.id,
+      status: true,
+    });
+    if (!restaurant) {
+      throw new NotFoundException('Menu item not found');
+    }
+
+    item.status = false;
+    return this.menuItemRepo.save(item);
+  }
 }
