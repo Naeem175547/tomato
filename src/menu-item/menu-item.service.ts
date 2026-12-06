@@ -68,4 +68,31 @@ export class MenuItemService {
       order: { createdAt: 'DESC' },
     });
   }
+
+  async setMenuItemAvailable(
+    user: TokenUser,
+    id: number,
+    isAvailable: boolean,
+  ) {
+    if (user.role !== 'seller') {
+      throw new ForbiddenException('Only sellers can change menu items');
+    }
+
+    const item = await this.menuItemRepo.findOneBy({ id, status: true });
+    if (!item) {
+      throw new NotFoundException('Menu item not found');
+    }
+
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id: item.restaurantId,
+      ownerId: user.id,
+      status: true,
+    });
+    if (!restaurant) {
+      throw new NotFoundException('restaurant  not found');
+    }
+
+    item.isAvailable = isAvailable;
+    return this.menuItemRepo.save(item);
+  }
 }

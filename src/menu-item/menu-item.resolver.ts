@@ -27,4 +27,14 @@ export class MenuItemResolver {
   ) {
     return this.menuItemService.createMenuItem(req.user, input);
   }
+
+  @Mutation(() => MenuItem)
+  @UseGuards(AuthGuard)
+  setMenuItemAvailable(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('id', { type: () => Int }) id: number,
+    @Args('isAvailable') isAvailable: boolean,
+  ) {
+    return this.menuItemService.setMenuItemAvailable(req.user, id, isAvailable);
+  }
 }
