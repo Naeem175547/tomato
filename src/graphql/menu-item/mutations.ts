@@ -8,3 +8,12 @@ export const CREATE_MENU_ITEM = gql`
     }
   }
 `;
+
+export const SET_MENU_ITEM_AVAILABLE = gql`
+  mutation SetMenuItemAvailable($id: Int!, $isAvailable: Boolean!) {
+    setMenuItemAvailable(id: $id, isAvailable: $isAvailable) {
+      id
+      isAvailable
+    }
+  }
+`;

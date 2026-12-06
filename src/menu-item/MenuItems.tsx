@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCreateMenuItem } from "./hooks/useCreateMenuItem.ts";
+import { useSetMenuItemAvailable } from "./hooks/useSetMenuItemAvailable.ts";
 import { useMenuItems } from "./hooks/useMenuItems.ts";
 
 const MenuItems = () => {
@@ -11,6 +12,21 @@ const MenuItems = () => {
     loading: adding,
     error: addError,
   } = useCreateMenuItem();
+
+  const { setMenuItemAvailable, error: availableError } =
+    useSetMenuItemAvailable();
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  const toggleAvailable = async (id: number, isAvailable: boolean) => {
+    setBusyId(id);
+    try {
+      await setMenuItemAvailable(id, !isAvailable);
+    } catch {
+      return;
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -94,6 +110,10 @@ const MenuItems = () => {
           <p className="text-gray-500">No menu items yet</p>
         )}
 
+        {availableError && (
+          <p className="text-red-500">{availableError.message}</p>
+        )}
+
         {menuItems.map((item: any) => (
           <div
             key={item.id}
@@ -112,7 +132,21 @@ const MenuItems = () => {
                 </p>
               )}
             </div>
-            <p className="font-semibold">₹{item.price}</p>
+            <div className="flex flex-col items-end gap-2">
+              <p className="font-semibold">₹{item.price}</p>
+              <button
+                type="button"
+                onClick={() => toggleAvailable(item.id, item.isAvailable)}
+                disabled={busyId === item.id}
+                className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              >
+                {busyId === item.id
+                  ? "Saving..."
+                  : item.isAvailable
+                    ? "Mark sold out"
+                    : "Mark available"}
+              </button>
+            </div>
           </div>
         ))}
       </div>
