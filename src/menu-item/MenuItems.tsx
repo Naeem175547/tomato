@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import ConfirmModal from "../components/ConfirmModal.tsx";
 import { useCreateMenuItem } from "./hooks/useCreateMenuItem.ts";
+import { useDeleteMenuItem } from "./hooks/useDeleteMenuItem.ts";
 import { useSetMenuItemAvailable } from "./hooks/useSetMenuItemAvailable.ts";
 import { useMenuItems } from "./hooks/useMenuItems.ts";
 
@@ -16,6 +18,25 @@ const MenuItems = () => {
   const { setMenuItemAvailable, error: availableError } =
     useSetMenuItemAvailable();
   const [busyId, setBusyId] = useState<number | null>(null);
+  const { deleteMenuItem, error: deleteError } = useDeleteMenuItem();
+
+  const [itemToDelete, setItemToDelete] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
+
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
+    setBusyId(itemToDelete.id);
+    try {
+      await deleteMenuItem(itemToDelete.id);
+      setItemToDelete(null);
+    } catch {
+      setItemToDelete(null);
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const toggleAvailable = async (id: number, isAvailable: boolean) => {
     setBusyId(id);
@@ -114,6 +135,8 @@ const MenuItems = () => {
           <p className="text-red-500">{availableError.message}</p>
         )}
 
+        {deleteError && <p className="text-red-500">{deleteError.message}</p>}
+
         {menuItems.map((item: any) => (
           <div
             key={item.id}
@@ -146,10 +169,28 @@ const MenuItems = () => {
                     ? "Mark sold out"
                     : "Mark available"}
               </button>
+              <button
+                type="button"
+                onClick={() => setItemToDelete({ id: item.id, name: item.name })}
+                disabled={busyId === item.id}
+                className="rounded-lg px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+              >
+                Delete
+              </button>
             </div>
           </div>
         ))}
       </div>
+
+      <ConfirmModal
+        open={itemToDelete !== null}
+        title="Delete item"
+        message={`Delete "${itemToDelete?.name}" from the menu?`}
+        confirmText="Delete"
+        loading={busyId !== null && busyId === itemToDelete?.id}
+        onConfirm={confirmDelete}
+        onCancel={() => setItemToDelete(null)}
+      />
     </div>
   );
 };

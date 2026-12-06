@@ -17,3 +17,11 @@ export const SET_MENU_ITEM_AVAILABLE = gql`
     }
   }
 `;
+
+export const DELETE_MENU_ITEM = gql`
+  mutation DeleteMenuItem($id: Int!) {
+    deleteMenuItem(id: $id) {
+      id
+    }
+  }
+`;
