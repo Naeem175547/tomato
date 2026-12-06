@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Account from "./pages/Account.tsx";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
+import MenuItems from "./menu-item/MenuItems.tsx";
 import AddRestaurant from "./restaurant/AddRestaurant.tsx";
 import MyRestaurants from "./restaurant/MyRestaurants.tsx";
 import SelectRole from "./pages/SelectRole.tsx";
@@ -98,6 +99,15 @@ const AppRoutes = ({ user, setUser }: Props) => {
         element={
           <ProtectedRoute user={user}>
             <AddRestaurant />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/restaurants/:restaurantId/menu"
+        element={
+          <ProtectedRoute user={user}>
+            <MenuItems />
           </ProtectedRoute>
         }
       />
