@@ -19,4 +19,7 @@ export class CreateRestaurantInput {
 
   @Field(() => String, { nullable: true })
   formattedAddress?: string;
+
+  @Field(() => String, { nullable: true })
+  image?: string;
 }

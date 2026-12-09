@@ -23,8 +23,15 @@ export class RestaurantService {
       throw new ForbiddenException('Only sellers can add a restaurant');
     }
 
-    const { name, description, phone, latitude, longitude, formattedAddress } =
-      input;
+    const {
+      name,
+      description,
+      phone,
+      latitude,
+      longitude,
+      formattedAddress,
+      image,
+    } = input;
 
     if (!name.trim() || !phone.trim()) {
       throw new BadRequestException('Name and phone are required');
@@ -37,6 +44,7 @@ export class RestaurantService {
       latitude,
       longitude,
       formattedAddress: formattedAddress ?? null,
+      image: image ?? null,
       ownerId: user.id,
     });
 
