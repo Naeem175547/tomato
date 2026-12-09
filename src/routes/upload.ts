@@ -9,7 +9,7 @@ import { isAuth, isSeller } from "../middlewares/isAuth.js";
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith("image/")),
+  fileFilter: (req, file, cb) => cb(null, file.mimetype.startsWith("image/")),
 });
 
 const router = Router();

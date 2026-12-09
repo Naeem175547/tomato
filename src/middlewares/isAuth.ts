@@ -18,11 +18,17 @@ export const isAuth = (req: AuthRequest, res: Response, next: NextFunction) => {
     return;
   }
 
+  const token = header.split(" ")[1];
+
+  if (!token) {
+    res.status(401).json({ message: "Please Login - Token missing" });
+    return;
+  }
+
   try {
-    const payload = jwt.verify(
-      header.split(" ")[1] ?? "",
-      process.env.JWT_SEC!,
-    ) as { user: TokenUser };
+    const payload = jwt.verify(token, process.env.JWT_SEC!) as {
+      user: TokenUser;
+    };
     req.user = payload.user;
     next();
   } catch {
