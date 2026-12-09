@@ -12,6 +12,8 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import { Link, useNavigate } from "react-router-dom";
+import { useUploadImage } from "../hooks/useUploadImage.ts";
+import { errorMessage } from "../utils/errorMessage.ts";
 import { useCreateRestaurant } from "./hooks/useCreateRestaurant.ts";
 
 L.Icon.Default.mergeOptions({
@@ -60,6 +62,14 @@ const AddRestaurant = () => {
   const [formError, setFormError] = useState("");
 
   const { createRestaurant, loading, error } = useCreateRestaurant();
+  const { uploadImage, uploading } = useUploadImage();
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+
+  const chooseImage = (file: File | null) => {
+    setImageFile(file);
+    setImagePreview(file ? URL.createObjectURL(file) : "");
+  };
 
   const findAddress = async (lat: number, lng: number) => {
     try {
@@ -141,6 +151,16 @@ const AddRestaurant = () => {
       return;
     }
 
+    let image: string | undefined;
+    if (imageFile) {
+      try {
+        image = await uploadImage(imageFile);
+      } catch (err) {
+        setFormError(errorMessage(err, "Image upload failed"));
+        return;
+      }
+    }
+
     try {
       await createRestaurant({
         name,
@@ -149,6 +169,7 @@ const AddRestaurant = () => {
         latitude,
         longitude,
         formattedAddress: address || undefined,
+        image,
       });
       navigate("/my-restaurants");
     } catch {
@@ -186,6 +207,24 @@ const AddRestaurant = () => {
             onChange={(e) => setDescription(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
           />
+
+          <label className="block cursor-pointer rounded-lg border border-dashed border-gray-300 p-4 text-center text-sm text-gray-600 hover:bg-gray-50">
+            {imageFile ? imageFile.name : "Choose a restaurant photo (optional)"}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => chooseImage(e.target.files?.[0] ?? null)}
+              className="hidden"
+            />
+          </label>
+
+          {imagePreview && (
+            <img
+              src={imagePreview}
+              alt="Restaurant preview"
+              className="h-40 w-full rounded-lg object-cover"
+            />
+          )}
 
           <div className="flex gap-2">
             <input
@@ -279,10 +318,14 @@ const AddRestaurant = () => {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || uploading}
           className="w-full rounded-lg bg-[#E23744] px-4 py-3 text-sm font-semibold text-white hover:bg-[#d32f3a] disabled:opacity-50"
         >
-          {loading ? "Saving..." : "Add Restaurant"}
+          {uploading
+            ? "Uploading photo..."
+            : loading
+              ? "Saving..."
+              : "Add Restaurant"}
         </button>
 
         <Link

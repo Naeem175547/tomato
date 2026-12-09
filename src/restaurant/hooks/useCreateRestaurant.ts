@@ -11,6 +11,7 @@ export const useCreateRestaurant = () => {
     latitude: number;
     longitude: number;
     formattedAddress?: string;
+    image?: string;
   }) => mutate({ variables: { input } });
 
   return { createRestaurant, loading, error };
