@@ -25,6 +25,7 @@ export interface Restaurant {
   phone: string;
   description: string | null;
   formattedAddress: string | null;
+  image: string | null;
   isOpen: boolean;
   isVerified: boolean;
 }

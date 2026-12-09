@@ -125,6 +125,14 @@ const MyRestaurants = () => {
 
         {restaurants.map((r) => (
           <div key={r.id} className="space-y-2 rounded-lg bg-white p-4 shadow-sm">
+            {r.image && (
+              <img
+                src={r.image}
+                alt={r.name}
+                className="h-40 w-full rounded-lg object-cover"
+              />
+            )}
+
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">{r.name}</h2>
               <span

@@ -6,6 +6,7 @@ export const MY_RESTAURANTS = `
       phone
       description
       formattedAddress
+      image
       isOpen
       isVerified
     }
