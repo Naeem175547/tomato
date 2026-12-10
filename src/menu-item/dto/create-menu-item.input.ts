@@ -13,4 +13,7 @@ export class CreateMenuItemInput {
 
   @Field(() => Int)
   price: number;
+
+  @Field(() => String, { nullable: true })
+  image?: string;
 }

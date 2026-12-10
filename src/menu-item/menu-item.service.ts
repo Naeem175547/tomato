@@ -48,6 +48,7 @@ export class MenuItemService {
       name: input.name,
       description: input.description || null,
       price: input.price,
+      image: input.image || null,
     });
 
     return this.menuItemRepo.save(item);
