@@ -8,6 +8,7 @@ export const MENU_ITEMS: TypedDocumentNode<{ menuItems: MenuItem[] }> = gql`
       name
       description
       price
+      image
       isAvailable
     }
   }

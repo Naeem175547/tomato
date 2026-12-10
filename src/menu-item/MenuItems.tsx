@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ConfirmModal from "../components/ConfirmModal.tsx";
+import { useUploadImage } from "../hooks/useUploadImage.ts";
+import { errorMessage } from "../utils/errorMessage.ts";
 import { useCreateMenuItem } from "./hooks/useCreateMenuItem.ts";
 import { useDeleteMenuItem } from "./hooks/useDeleteMenuItem.ts";
 import { useSetMenuItemAvailable } from "./hooks/useSetMenuItemAvailable.ts";
@@ -53,18 +55,42 @@ const MenuItems = () => {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
 
+  const { uploadImage, uploading } = useUploadImage();
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [uploadError, setUploadError] = useState("");
+
+  const chooseImage = (file: File | null) => {
+    setImageFile(file);
+    setImagePreview(file ? URL.createObjectURL(file) : "");
+  };
+
   const handleAdd = async (e: any) => {
     e.preventDefault();
+    setUploadError("");
+
+    let image: string | undefined;
+    if (imageFile) {
+      try {
+        image = await uploadImage(imageFile);
+      } catch (err) {
+        setUploadError(errorMessage(err, "Image upload failed"));
+        return;
+      }
+    }
+
     try {
       await createMenuItem({
         restaurantId: Number(restaurantId),
         name,
         description: description || undefined,
         price: Number(price),
+        image,
       });
       setName("");
       setDescription("");
       setPrice("");
+      chooseImage(null);
     } catch {
       return;
     }
@@ -111,15 +137,37 @@ const MenuItems = () => {
             required
             className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#E23744]"
           />
+          <label className="block cursor-pointer rounded-lg border border-dashed border-gray-300 p-3 text-center text-sm text-gray-600 hover:bg-gray-50">
+            {imageFile ? imageFile.name : "Choose a photo (optional)"}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                chooseImage(e.target.files?.[0] ?? null);
+                e.target.value = "";
+              }}
+              className="hidden"
+            />
+          </label>
+          {imagePreview && (
+            <img
+              src={imagePreview}
+              alt="Item preview"
+              className="h-32 w-32 rounded-lg object-cover"
+            />
+          )}
+          {uploadError && (
+            <p className="text-sm text-red-500">{uploadError}</p>
+          )}
           {addError && (
             <p className="text-sm text-red-500">{addError.message}</p>
           )}
           <button
             type="submit"
-            disabled={adding}
+            disabled={adding || uploading}
             className="w-full rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d32f3a] disabled:opacity-50"
           >
-            {adding ? "Adding..." : "Add Item"}
+            {uploading ? "Uploading photo..." : adding ? "Adding..." : "Add Item"}
           </button>
         </form>
 
@@ -144,7 +192,14 @@ const MenuItems = () => {
               item.isAvailable ? "" : "opacity-60"
             }`}
           >
-            <div className="space-y-1">
+            {item.image && (
+              <img
+                src={item.image}
+                alt={item.name}
+                className="h-16 w-16 shrink-0 rounded-lg object-cover"
+              />
+            )}
+            <div className="flex-1 space-y-1">
               <h2 className="font-semibold">{item.name}</h2>
               {item.description && (
                 <p className="text-sm text-gray-600">{item.description}</p>

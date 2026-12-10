@@ -11,6 +11,7 @@ export const useCreateMenuItem = () => {
     name: string;
     description?: string;
     price: number;
+    image?: string;
   }) => mutate({ variables: { input } });
 
   return { createMenuItem, loading, error };
