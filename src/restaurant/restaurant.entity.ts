@@ -67,4 +67,7 @@ export class Restaurant {
   @Field()
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @Field(() => Float, { nullable: true })
+  distanceKm?: number;
 }

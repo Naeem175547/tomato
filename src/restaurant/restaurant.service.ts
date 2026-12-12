@@ -122,4 +122,43 @@ export class RestaurantService {
 
     return this.restaurantRepo.save(restaurant);
   }
+
+  async getNearbyRestaurants(
+    latitude: number,
+    longitude: number,
+    radiusKm: number,
+    search?: string,
+  ) {
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      throw new BadRequestException('Invalid location');
+    }
+
+    const radius = Math.min(Math.max(radiusKm, 1), 50);
+    const searchText = search?.trim();
+
+    const where = ['r.status = 1', 'r.isVerified = 1'];
+    const params: (number | string)[] = [longitude, latitude];
+
+    if (searchText) {
+      where.push('r.name LIKE ?');
+      params.push(`%${searchText}%`);
+    }
+
+    const rows = await this.restaurantRepo.query(
+      `SELECT r.*,
+              ROUND(ST_Distance_Sphere(POINT(r.longitude, r.latitude), POINT(?, ?)) / 1000, 2) AS distanceKm
+       FROM restaurants r
+       WHERE ${where.join(' AND ')}
+       HAVING distanceKm <= ?
+       ORDER BY r.isOpen DESC, distanceKm ASC`,
+      [...params, radius],
+    );
+
+    return rows.map((row: Restaurant) => ({
+      ...row,
+      isOpen: Boolean(row.isOpen),
+      isVerified: Boolean(row.isVerified),
+      status: Boolean(row.status),
+    }));
+  }
 }

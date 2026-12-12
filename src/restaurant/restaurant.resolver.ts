@@ -1,5 +1,13 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Float,
+  Int,
+  Mutation,
+  Query,
+  Resolver,
+} from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { CreateRestaurantInput } from './dto/create-restaurant.input.js';
@@ -15,6 +23,22 @@ export class RestaurantResolver {
   @UseGuards(AuthGuard)
   myRestaurants(@Context('req') req: AuthenticatedRequest) {
     return this.restaurantService.getMyRestaurants(req.user);
+  }
+
+  @Query(() => [Restaurant])
+  @UseGuards(AuthGuard)
+  nearbyRestaurants(
+    @Args('latitude', { type: () => Float }) latitude: number,
+    @Args('longitude', { type: () => Float }) longitude: number,
+    @Args('radiusKm', { type: () => Float, defaultValue: 5 }) radiusKm: number,
+    @Args('search', { type: () => String, nullable: true }) search?: string,
+  ) {
+    return this.restaurantService.getNearbyRestaurants(
+      latitude,
+      longitude,
+      radiusKm,
+      search,
+    );
   }
 
   @Mutation(() => Restaurant)
