@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import NearbyRestaurants from "../restaurant/NearbyRestaurants.tsx";
 import type { User } from "../types.ts";
 
 interface Props {
@@ -7,7 +8,7 @@ interface Props {
 
 const Home = ({ user }: Props) => {
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-6">
+    <div className="min-h-screen space-y-6 bg-gray-50 px-4 py-6">
       <div className="mx-auto max-w-md space-y-4 rounded-lg bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-bold text-[#E23744]">Tomato</h1>
 
@@ -35,6 +36,12 @@ const Home = ({ user }: Props) => {
           )}
         </div>
       </div>
+
+      {user.role === "customer" && (
+        <div className="mx-auto max-w-4xl">
+          <NearbyRestaurants />
+        </div>
+      )}
     </div>
   );
 };

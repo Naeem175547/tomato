@@ -28,6 +28,7 @@ export interface Restaurant {
   image: string | null;
   isOpen: boolean;
   isVerified: boolean;
+  distanceKm?: number | null;
 }
 
 export interface MenuItem {
