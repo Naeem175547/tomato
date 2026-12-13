@@ -33,3 +33,18 @@ export const NEARBY_RESTAURANTS: TypedDocumentNode<{
     }
   }
 `;
+
+export const RESTAURANT: TypedDocumentNode<{ restaurant: Restaurant }> = gql`
+  query Restaurant($id: Int!) {
+    restaurant(id: $id) {
+      id
+      name
+      phone
+      description
+      formattedAddress
+      image
+      isOpen
+      isVerified
+    }
+  }
+`;

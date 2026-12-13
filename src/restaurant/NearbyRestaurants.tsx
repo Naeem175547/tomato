@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useCurrentLocation } from "../hooks/useCurrentLocation.ts";
 import { useNearbyRestaurants } from "./hooks/useNearbyRestaurants.ts";
 
@@ -26,9 +27,10 @@ const NearbyRestaurants = () => {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {restaurants.map((r) => (
-          <div
+          <Link
+            to={`/restaurants/${r.id}`}
             key={r.id}
-            className={`overflow-hidden rounded-xl bg-white shadow-sm ${
+            className={`overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md ${
               r.isOpen ? "" : "opacity-70"
             }`}
           >
@@ -52,7 +54,7 @@ const NearbyRestaurants = () => {
               <h3 className="truncate font-semibold">{r.name}</h3>
               <p className="text-sm text-gray-500">{r.distanceKm} km away</p>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>
