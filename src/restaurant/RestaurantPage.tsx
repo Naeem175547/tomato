@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useAddToCart } from "../cart/hooks/useAddToCart.ts";
 import { useMenuItems } from "../menu-item/hooks/useMenuItems.ts";
 import { useRestaurant } from "./hooks/useRestaurant.ts";
 
@@ -11,6 +13,22 @@ const RestaurantPage = () => {
     loading: menuLoading,
     error: menuError,
   } = useMenuItems(id);
+  const { addToCart, error: addError } = useAddToCart();
+  const [addingId, setAddingId] = useState<number | null>(null);
+  const [addedId, setAddedId] = useState<number | null>(null);
+
+  const handleAdd = async (menuItemId: number) => {
+    setAddingId(menuItemId);
+    setAddedId(null);
+    try {
+      await addToCart(menuItemId);
+      setAddedId(menuItemId);
+    } catch {
+      setAddedId(null);
+    } finally {
+      setAddingId(null);
+    }
+  };
 
   if (loading) {
     return <p className="p-6 text-gray-500">Loading...</p>;
@@ -73,6 +91,8 @@ const RestaurantPage = () => {
 
         {menuError && <p className="text-red-500">{menuError.message}</p>}
 
+        {addError && <p className="text-red-500">{addError.message}</p>}
+
         {!menuLoading && !menuError && menuItems.length === 0 && (
           <p className="text-gray-500">No items yet</p>
         )}
@@ -95,13 +115,31 @@ const RestaurantPage = () => {
                   <p className="text-sm text-red-500">Sold out</p>
                 )}
               </div>
-              {item.image && (
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="h-24 w-24 rounded-lg object-cover"
-                />
-              )}
+              <div className="flex shrink-0 flex-col items-center gap-2">
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="h-24 w-24 rounded-lg object-cover"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleAdd(item.id)}
+                  disabled={
+                    !restaurant.isOpen ||
+                    !item.isAvailable ||
+                    addingId === item.id
+                  }
+                  className="w-24 rounded-lg border border-[#E23744] py-1 text-sm font-semibold text-[#E23744] hover:bg-red-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400"
+                >
+                  {addingId === item.id
+                    ? "Adding..."
+                    : addedId === item.id
+                      ? "Added"
+                      : "Add"}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
