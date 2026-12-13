@@ -33,4 +33,10 @@ export class CartResolver {
   ) {
     return this.cartService.decreaseCartItem(req.user, menuItemId);
   }
+
+  @Mutation(() => Boolean)
+  @UseGuards(AuthGuard)
+  clearCart(@Context('req') req: AuthenticatedRequest) {
+    return this.cartService.clearCart(req.user);
+  }
 }

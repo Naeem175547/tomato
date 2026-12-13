@@ -131,4 +131,17 @@ export class CartService {
 
     return this.cartRepo.save(cartItem);
   }
+
+  async clearCart(user: TokenUser) {
+    if (user.role !== 'customer') {
+      throw new ForbiddenException('Only customers can change the cart');
+    }
+
+    await this.cartRepo.update(
+      { userId: user.id, status: true },
+      { status: false },
+    );
+
+    return true;
+  }
 }
