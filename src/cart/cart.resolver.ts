@@ -1,12 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import {
-  Args,
-  Context,
-  Int,
-  Mutation,
-  Query,
-  Resolver,
-} from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { CartItem } from './cart-item.entity.js';
@@ -30,5 +23,14 @@ export class CartResolver {
     @Args('menuItemId', { type: () => Int }) menuItemId: number,
   ) {
     return this.cartService.addToCart(req.user, menuItemId);
+  }
+
+  @Mutation(() => CartItem)
+  @UseGuards(AuthGuard)
+  decreaseCartItem(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('menuItemId', { type: () => Int }) menuItemId: number,
+  ) {
+    return this.cartService.decreaseCartItem(req.user, menuItemId);
   }
 }

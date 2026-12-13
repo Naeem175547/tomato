@@ -107,4 +107,28 @@ export class CartService {
 
     return { items, subtotal, cartLength };
   }
+
+  async decreaseCartItem(user: TokenUser, menuItemId: number) {
+    if (user.role !== 'customer') {
+      throw new ForbiddenException('Only customers can change the cart');
+    }
+
+    const cartItem = await this.cartRepo.findOneBy({
+      userId: user.id,
+      menuItemId,
+      status: true,
+    });
+
+    if (!cartItem) {
+      throw new NotFoundException('Item not in cart');
+    }
+
+    if (cartItem.quantity === 1) {
+      cartItem.status = false;
+    } else {
+      cartItem.quantity -= 1;
+    }
+
+    return this.cartRepo.save(cartItem);
+  }
 }
