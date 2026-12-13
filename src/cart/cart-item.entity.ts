@@ -4,10 +4,14 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
+import { MenuItem } from '../menu-item/menu-item.entity.js';
+import { Restaurant } from '../restaurant/restaurant.entity.js';
 
 @ObjectType()
 @Entity('cart_items')
@@ -26,9 +30,19 @@ export class CartItem {
   @Column()
   restaurantId: number;
 
+  @Field(() => Restaurant)
+  @ManyToOne(() => Restaurant)
+  @JoinColumn({ name: 'restaurantId' })
+  restaurant: Restaurant;
+
   @Field(() => Int)
   @Column()
   menuItemId: number;
+
+  @Field(() => MenuItem)
+  @ManyToOne(() => MenuItem)
+  @JoinColumn({ name: 'menuItemId' })
+  menuItem: MenuItem;
 
   @Field(() => Int)
   @Column({ default: 1 })

@@ -1,13 +1,27 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Context, Int, Mutation, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Int,
+  Mutation,
+  Query,
+  Resolver,
+} from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { CartItem } from './cart-item.entity.js';
 import { CartService } from './cart.service.js';
+import { MyCart } from './dto/my-cart.output.js';
 
 @Resolver(() => CartItem)
 export class CartResolver {
   constructor(private readonly cartService: CartService) {}
+
+  @Query(() => MyCart)
+  @UseGuards(AuthGuard)
+  myCart(@Context('req') req: AuthenticatedRequest) {
+    return this.cartService.getMyCart(req.user);
+  }
 
   @Mutation(() => CartItem)
   @UseGuards(AuthGuard)

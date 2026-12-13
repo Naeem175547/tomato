@@ -85,4 +85,26 @@ export class CartService {
 
     return this.cartRepo.save(cartItem);
   }
+
+  async getMyCart(user: TokenUser) {
+    if (user.role !== 'customer') {
+      throw new ForbiddenException('Only customers have a cart');
+    }
+
+    const items = await this.cartRepo.find({
+      where: { userId: user.id, status: true },
+      relations: { menuItem: true, restaurant: true },
+      order: { createdAt: 'ASC' },
+    });
+
+    let subtotal = 0;
+    let cartLength = 0;
+
+    for (const cartItem of items) {
+      subtotal += cartItem.menuItem.price * cartItem.quantity;
+      cartLength += cartItem.quantity;
+    }
+
+    return { items, subtotal, cartLength };
+  }
 }
