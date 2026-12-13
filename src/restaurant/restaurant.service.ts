@@ -62,6 +62,20 @@ export class RestaurantService {
     });
   }
 
+  async getRestaurant(id: number) {
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id,
+      status: true,
+      isVerified: true,
+    });
+
+    if (!restaurant) {
+      throw new NotFoundException('Restaurant not found');
+    }
+
+    return restaurant;
+  }
+
   async setRestaurantOpen(user: TokenUser, id: number, isOpen: boolean) {
     if (user.role !== 'seller') {
       throw new ForbiddenException(

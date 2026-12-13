@@ -25,6 +25,12 @@ export class RestaurantResolver {
     return this.restaurantService.getMyRestaurants(req.user);
   }
 
+  @Query(() => Restaurant)
+  @UseGuards(AuthGuard)
+  restaurant(@Args('id', { type: () => Int }) id: number) {
+    return this.restaurantService.getRestaurant(id);
+  }
+
   @Query(() => [Restaurant])
   @UseGuards(AuthGuard)
   nearbyRestaurants(
