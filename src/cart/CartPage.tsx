@@ -1,10 +1,23 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAddToCart } from "./hooks/useAddToCart.ts";
+import { useDecreaseCartItem } from "./hooks/useDecreaseCartItem.ts";
 import { useMyCart } from "./hooks/useMyCart.ts";
 
 const CartPage = () => {
   const { cart, loading, error } = useMyCart();
+  const { addToCart, error: addError } = useAddToCart(true);
+  const { decreaseCartItem, error: decreaseError } = useDecreaseCartItem();
+  const [busyId, setBusyId] = useState<number | null>(null);
 
-  if (loading) {
+  const changeQuantity = async (menuItemId: number, increase: boolean) => {
+    setBusyId(menuItemId);
+    const change = increase ? addToCart : decreaseCartItem;
+    await change(menuItemId).catch(() => null);
+    setBusyId(null);
+  };
+
+  if (loading && !cart) {
     return <p className="p-6 text-gray-500">Loading cart...</p>;
   }
 
@@ -41,6 +54,12 @@ const CartPage = () => {
           {restaurant.name}
         </Link>
 
+        {addError && <p className="text-red-500">{addError.message}</p>}
+
+        {decreaseError && (
+          <p className="text-red-500">{decreaseError.message}</p>
+        )}
+
         <ul className="divide-y divide-gray-100 rounded-lg bg-white shadow-sm">
           {cart.items.map((cartItem) => (
             <li key={cartItem.id} className="flex items-center gap-4 p-4">
@@ -60,9 +79,35 @@ const CartPage = () => {
                   <p className="text-sm text-red-500">Sold out</p>
                 )}
               </div>
-              <p className="font-semibold">
-                ₹{cartItem.menuItem.price * cartItem.quantity}
-              </p>
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="flex items-center rounded-lg border border-[#E23744] text-[#E23744]">
+                  <button
+                    type="button"
+                    onClick={() => changeQuantity(cartItem.menuItem.id, false)}
+                    disabled={busyId === cartItem.menuItem.id}
+                    className="px-3 py-1 font-bold hover:bg-red-50 disabled:cursor-not-allowed disabled:text-gray-400"
+                  >
+                    -
+                  </button>
+                  <span className="w-8 text-center text-sm font-semibold">
+                    {cartItem.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => changeQuantity(cartItem.menuItem.id, true)}
+                    disabled={
+                      busyId === cartItem.menuItem.id ||
+                      !cartItem.menuItem.isAvailable
+                    }
+                    className="px-3 py-1 font-bold hover:bg-red-50 disabled:cursor-not-allowed disabled:text-gray-400"
+                  >
+                    +
+                  </button>
+                </div>
+                <p className="font-semibold">
+                  ₹{cartItem.menuItem.price * cartItem.quantity}
+                </p>
+              </div>
             </li>
           ))}
         </ul>

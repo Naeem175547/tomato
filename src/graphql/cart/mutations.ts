@@ -9,3 +9,13 @@ export const ADD_TO_CART = gql`
     }
   }
 `;
+
+export const DECREASE_CART_ITEM = gql`
+  mutation DecreaseCartItem($menuItemId: Int!) {
+    decreaseCartItem(menuItemId: $menuItemId) {
+      id
+      quantity
+      status
+    }
+  }
+`;
