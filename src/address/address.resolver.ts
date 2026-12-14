@@ -1,5 +1,12 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Int,
+  Mutation,
+  Query,
+  Resolver,
+} from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { Address } from './address.entity.js';
@@ -24,5 +31,14 @@ export class AddressResolver {
     input: CreateAddressInput,
   ) {
     return this.addressService.addAddress(req.user, input);
+  }
+
+  @Mutation(() => Address)
+  @UseGuards(AuthGuard)
+  deleteAddress(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('id', { type: () => Int }) id: number,
+  ) {
+    return this.addressService.deleteAddress(req.user, id);
   }
 }

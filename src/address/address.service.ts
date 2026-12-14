@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -62,5 +63,24 @@ export class AddressService {
       where: { userId: user.id, status: true },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  async deleteAddress(user: TokenUser, id: number) {
+    if (user.role !== 'customer') {
+      throw new ForbiddenException('Only customers can delete an address');
+    }
+
+    const address = await this.addressRepo.findOneBy({
+      id,
+      userId: user.id,
+      status: true,
+    });
+
+    if (!address) {
+      throw new NotFoundException('Address not found');
+    }
+
+    address.status = false;
+    return this.addressRepo.save(address);
   }
 }
