@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Account from "./pages/Account.tsx";
+import CartPage from "./cart/CartPage.tsx";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import MenuItems from "./menu-item/MenuItems.tsx";
@@ -118,6 +119,15 @@ const AppRoutes = ({ user, setUser }: Props) => {
         element={
           <ProtectedRoute user={user}>
             <MenuItems />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/cart"
+        element={
+          <ProtectedRoute user={user}>
+            <CartPage />
           </ProtectedRoute>
         }
       />

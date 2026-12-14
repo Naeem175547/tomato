@@ -39,3 +39,19 @@ export interface MenuItem {
   image: string | null;
   isAvailable: boolean;
 }
+
+export interface CartItem {
+  id: number;
+  quantity: number;
+  menuItem: MenuItem;
+  restaurant: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface MyCart {
+  items: CartItem[];
+  subtotal: number;
+  cartLength: number;
+}
