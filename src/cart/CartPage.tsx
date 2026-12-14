@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import ConfirmModal from "../components/ConfirmModal.tsx";
 import { useAddToCart } from "./hooks/useAddToCart.ts";
+import { useClearCart } from "./hooks/useClearCart.ts";
 import { useDecreaseCartItem } from "./hooks/useDecreaseCartItem.ts";
 import { useMyCart } from "./hooks/useMyCart.ts";
 
@@ -9,12 +11,23 @@ const CartPage = () => {
   const { addToCart, error: addError } = useAddToCart(true);
   const { decreaseCartItem, error: decreaseError } = useDecreaseCartItem();
   const [busyId, setBusyId] = useState<number | null>(null);
+  const {
+    clearCart,
+    loading: clearing,
+    error: clearError,
+  } = useClearCart();
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const changeQuantity = async (menuItemId: number, increase: boolean) => {
     setBusyId(menuItemId);
     const change = increase ? addToCart : decreaseCartItem;
     await change(menuItemId).catch(() => null);
     setBusyId(null);
+  };
+
+  const handleClear = async () => {
+    await clearCart().catch(() => null);
+    setConfirmClear(false);
   };
 
   if (loading && !cart) {
@@ -45,7 +58,16 @@ const CartPage = () => {
           Back to Home
         </Link>
 
-        <h1 className="text-2xl font-bold">Your cart</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">Your cart</h1>
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            className="text-sm font-semibold text-red-500 hover:underline"
+          >
+            Clear cart
+          </button>
+        </div>
 
         <Link
           to={`/restaurants/${restaurant.id}`}
@@ -55,6 +77,8 @@ const CartPage = () => {
         </Link>
 
         {addError && <p className="text-red-500">{addError.message}</p>}
+
+        {clearError && <p className="text-red-500">{clearError.message}</p>}
 
         {decreaseError && (
           <p className="text-red-500">{decreaseError.message}</p>
@@ -119,6 +143,16 @@ const CartPage = () => {
           <span className="font-bold">₹{cart.subtotal}</span>
         </div>
       </div>
+
+      <ConfirmModal
+        open={confirmClear}
+        title="Clear cart"
+        message={`Remove all items from ${restaurant.name}?`}
+        confirmText="Clear"
+        loading={clearing}
+        onConfirm={handleClear}
+        onCancel={() => setConfirmClear(false)}
+      />
     </div>
   );
 };

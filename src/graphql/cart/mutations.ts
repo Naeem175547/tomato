@@ -19,3 +19,9 @@ export const DECREASE_CART_ITEM = gql`
     }
   }
 `;
+
+export const CLEAR_CART = gql`
+  mutation ClearCart {
+    clearCart
+  }
+`;
