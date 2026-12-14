@@ -9,6 +9,7 @@ import { AppService } from './app.service.js';
 import { MenuItemModule } from './menu-item/menu-item.module.js';
 import { RestaurantModule } from './restaurant/restaurant.module.js';
 import { CartModule } from './cart/cart.module.js';
+import { AddressModule } from './address/address.module.js';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { CartModule } from './cart/cart.module.js';
     RestaurantModule,
     MenuItemModule,
     CartModule,
+    AddressModule,
   ],
   controllers: [AppController],
   providers: [AppService],
