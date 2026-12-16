@@ -14,6 +14,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useUploadImage } from "../hooks/useUploadImage.ts";
 import { errorMessage } from "../utils/errorMessage.ts";
+import { findAddress } from "../utils/findAddress.ts";
 import { useCreateRestaurant } from "./hooks/useCreateRestaurant.ts";
 
 L.Icon.Default.mergeOptions({
@@ -71,18 +72,6 @@ const AddRestaurant = () => {
     setImagePreview(file ? URL.createObjectURL(file) : "");
   };
 
-  const findAddress = async (lat: number, lng: number) => {
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
-      );
-      const data = await res.json();
-      setAddress(data.display_name ?? "");
-    } catch {
-      setAddress("");
-    }
-  };
-
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<PlaceResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -112,7 +101,7 @@ const AddRestaurant = () => {
     setLatitude(lat);
     setLongitude(lng);
     setAccuracy(null);
-    findAddress(lat, lng);
+    findAddress(lat, lng).then(setAddress);
   };
 
   const getLocation = () => {
@@ -131,7 +120,7 @@ const AddRestaurant = () => {
         setLatitude(lat);
         setLongitude(lng);
         setAccuracy(Math.round(position.coords.accuracy));
-        await findAddress(lat, lng);
+        setAddress(await findAddress(lat, lng));
         setLocating(false);
       },
       () => {

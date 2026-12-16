@@ -1,3 +1,5 @@
+import { useState } from "react";
+import AddAddressForm from "./AddAddressForm.tsx";
 import { useMyAddresses } from "./hooks/useMyAddresses.ts";
 
 interface Props {
@@ -7,6 +9,12 @@ interface Props {
 
 const SelectAddress = ({ selectedId, onSelect }: Props) => {
   const { addresses, loading, error } = useMyAddresses();
+  const [adding, setAdding] = useState(false);
+
+  const handleAdded = (id: number) => {
+    setAdding(false);
+    onSelect(id);
+  };
 
   return (
     <div className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
@@ -41,6 +49,21 @@ const SelectAddress = ({ selectedId, onSelect }: Props) => {
           </li>
         ))}
       </ul>
+
+      {adding ? (
+        <AddAddressForm
+          onAdded={handleAdded}
+          onCancel={() => setAdding(false)}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="text-sm font-semibold text-[#E23744] hover:underline"
+        >
+          + Add new address
+        </button>
+      )}
     </div>
   );
 };

@@ -1,18 +1,16 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const supported = "geolocation" in navigator;
 
-export const useCurrentLocation = () => {
+export const useCurrentLocation = (auto = true) => {
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [locationError, setLocationError] = useState(
     supported ? "" : "Location is not supported in this browser",
   );
-  const [locating, setLocating] = useState(supported);
+  const [locating, setLocating] = useState(supported && auto);
 
-  useEffect(() => {
-    if (!supported) return;
-
+  const requestLocation = useCallback(() => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLatitude(position.coords.latitude);
@@ -20,12 +18,25 @@ export const useCurrentLocation = () => {
         setLocating(false);
       },
       () => {
-        setLocationError("Please allow location to see restaurants near you");
+        setLocationError("Please allow location access");
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   }, []);
 
-  return { latitude, longitude, locationError, locating };
+  useEffect(() => {
+    if (supported && auto) {
+      requestLocation();
+    }
+  }, [auto, requestLocation]);
+
+  const locate = () => {
+    if (!supported) return;
+    setLocating(true);
+    setLocationError("");
+    requestLocation();
+  };
+
+  return { latitude, longitude, locationError, locating, locate };
 };
