@@ -7,3 +7,11 @@ export const ADD_ADDRESS: TypedDocumentNode<{ addAddress: { id: number } }> = gq
     }
   }
 `;
+
+export const DELETE_ADDRESS = gql`
+  mutation DeleteAddress($id: Int!) {
+    deleteAddress(id: $id) {
+      id
+    }
+  }
+`;
