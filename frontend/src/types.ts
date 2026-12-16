@@ -63,3 +63,22 @@ export interface Address {
   latitude: number;
   longitude: number;
 }
+
+export interface OrderItem {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+}
+
+export interface Order {
+  id: number;
+  restaurantId: number;
+  restaurantName: string;
+  totalAmount: number;
+  orderStatus: string;
+  paymentStatus: string;
+  paymentMethod: string;
+  createdAt: string;
+  items: OrderItem[];
+}

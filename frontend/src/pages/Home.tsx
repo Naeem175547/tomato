@@ -35,6 +35,15 @@ const Home = ({ user }: Props) => {
             </Link>
           )}
 
+          {user.role === "customer" && (
+            <Link
+              to="/orders"
+              className="inline-block rounded-lg border border-[#E23744] px-4 py-2 text-sm font-semibold text-[#E23744] hover:bg-red-50"
+            >
+              My orders
+            </Link>
+          )}
+
           {user.role === "seller" && (
             <Link
               to="/my-restaurants"
