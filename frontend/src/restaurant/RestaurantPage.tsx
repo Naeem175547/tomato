@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAddToCart } from "../cart/hooks/useAddToCart.ts";
+import { useMyCart } from "../cart/hooks/useMyCart.ts";
 import { useMenuItems } from "../menu-item/hooks/useMenuItems.ts";
 import { useRestaurant } from "./hooks/useRestaurant.ts";
 
@@ -13,21 +14,18 @@ const RestaurantPage = () => {
     loading: menuLoading,
     error: menuError,
   } = useMenuItems(id);
-  const { addToCart, error: addError } = useAddToCart();
+  const { cart } = useMyCart();
+  const { addToCart, error: addError } = useAddToCart(true);
   const [addingId, setAddingId] = useState<number | null>(null);
-  const [addedId, setAddedId] = useState<number | null>(null);
+
+  const quantityInCart = (menuItemId: number) =>
+    cart?.items.find((cartItem) => cartItem.menuItem.id === menuItemId)
+      ?.quantity ?? 0;
 
   const handleAdd = async (menuItemId: number) => {
     setAddingId(menuItemId);
-    setAddedId(null);
-    try {
-      await addToCart(menuItemId);
-      setAddedId(menuItemId);
-    } catch {
-      setAddedId(null);
-    } finally {
-      setAddingId(null);
-    }
+    await addToCart(menuItemId).catch(() => null);
+    setAddingId(null);
   };
 
   if (loading) {
@@ -135,8 +133,8 @@ const RestaurantPage = () => {
                 >
                   {addingId === item.id
                     ? "Adding..."
-                    : addedId === item.id
-                      ? "Added"
+                    : quantityInCart(item.id) > 0
+                      ? `Added (${quantityInCart(item.id)})`
                       : "Add"}
                 </button>
               </div>
