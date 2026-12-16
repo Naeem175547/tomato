@@ -1,0 +1,138 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { getDistance } from 'geolib';
+import { DataSource, Repository } from 'typeorm';
+import { Address } from '../address/address.entity.js';
+import { CartItem } from '../cart/cart-item.entity.js';
+import type { TokenUser } from '../common/types/auth.types.js';
+import { PlaceOrderInput } from './dto/place-order.input.js';
+import { Order, PaymentMethod } from './order.entity.js';
+
+const paymentMethods: PaymentMethod[] = ['razorpay', 'stripe'];
+
+@Injectable()
+export class OrderService {
+  constructor(
+    @InjectRepository(Order)
+    private readonly orderRepo: Repository<Order>,
+    @InjectRepository(CartItem)
+    private readonly cartRepo: Repository<CartItem>,
+    @InjectRepository(Address)
+    private readonly addressRepo: Repository<Address>,
+    private readonly dataSource: DataSource,
+  ) {}
+
+  async placeOrder(user: TokenUser, input: PlaceOrderInput) {
+    if (user.role !== 'customer') {
+      throw new ForbiddenException('Only customers can place orders');
+    }
+
+    const paymentMethod = paymentMethods.find(
+      (method) => method === input.paymentMethod,
+    );
+    if (!paymentMethod) {
+      throw new BadRequestException('Invalid payment method');
+    }
+
+    const address = await this.addressRepo.findOneBy({
+      id: input.addressId,
+      userId: user.id,
+      status: true,
+    });
+    if (!address) {
+      throw new NotFoundException('Address not found');
+    }
+
+    const cartItems = await this.cartRepo.find({
+      where: { userId: user.id, status: true },
+      relations: { menuItem: true, restaurant: true },
+    });
+    if (cartItems.length === 0) {
+      throw new BadRequestException('Cart is empty');
+    }
+
+    const restaurant = cartItems[0].restaurant;
+    if (!restaurant.status || !restaurant.isVerified) {
+      throw new NotFoundException('Restaurant not found');
+    }
+    if (!restaurant.isOpen) {
+      throw new BadRequestException('Restaurant is closed');
+    }
+
+    for (const cartItem of cartItems) {
+      if (!cartItem.menuItem.status || !cartItem.menuItem.isAvailable) {
+        throw new BadRequestException(
+          `${cartItem.menuItem.name} is sold out. Remove it from your cart.`,
+        );
+      }
+    }
+
+    const items = cartItems.map((cartItem) => ({
+      menuItemId: cartItem.menuItemId,
+      name: cartItem.menuItem.name,
+      price: cartItem.menuItem.price,
+      quantity: cartItem.quantity,
+    }));
+
+    const subtotal = items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+    const deliveryFee = subtotal < 250 ? 49 : 0;
+    const platformFee = 7;
+    const totalAmount = subtotal + deliveryFee + platformFee;
+
+    const distance = Number(
+      (
+        getDistance(
+          { latitude: address.latitude, longitude: address.longitude },
+          { latitude: restaurant.latitude, longitude: restaurant.longitude },
+        ) / 1000
+      ).toFixed(2),
+    );
+    const riderAmount = Math.ceil(distance) * 17;
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    const orderId = await this.dataSource.transaction(async (manager) => {
+      const order = await manager.save(
+        manager.create(Order, {
+          userId: user.id,
+          restaurantId: restaurant.id,
+          restaurantName: restaurant.name,
+          addressId: address.id,
+          formattedAddress: address.formattedAddress,
+          mobile: address.mobile,
+          latitude: address.latitude,
+          longitude: address.longitude,
+          distance,
+          subtotal,
+          deliveryFee,
+          platformFee,
+          totalAmount,
+          riderAmount,
+          paymentMethod,
+          expiresAt,
+          items,
+        }),
+      );
+
+      await manager.update(
+        CartItem,
+        { userId: user.id, status: true },
+        { status: false },
+      );
+
+      return order.id;
+    });
+
+    return this.orderRepo.findOne({
+      where: { id: orderId },
+      relations: { items: true },
+    });
+  }
+}
