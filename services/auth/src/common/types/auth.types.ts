@@ -1,0 +1,15 @@
+import type { Request } from "express";
+import type { Role } from "../../users/types/user.types.js";
+
+export interface TokenUser {
+  id: number;
+  role: Role | null;
+}
+
+export interface JwtPayload {
+  user: TokenUser;
+}
+
+export interface AuthenticatedRequest extends Request {
+  user: TokenUser;
+}

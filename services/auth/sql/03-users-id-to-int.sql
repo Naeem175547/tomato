@@ -1,0 +1,7 @@
+USE auth_db;
+
+DELETE FROM users;
+
+ALTER TABLE users MODIFY id INT NOT NULL AUTO_INCREMENT;
+
+DESCRIBE users;
