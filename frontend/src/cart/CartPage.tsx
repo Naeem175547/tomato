@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import SelectAddress from "../address/SelectAddress.tsx";
 import ConfirmModal from "../components/ConfirmModal.tsx";
+import { usePlaceOrder } from "../order/hooks/usePlaceOrder.ts";
 import { useAddToCart } from "./hooks/useAddToCart.ts";
 import { useClearCart } from "./hooks/useClearCart.ts";
 import { useDecreaseCartItem } from "./hooks/useDecreaseCartItem.ts";
@@ -12,13 +13,15 @@ const CartPage = () => {
   const { addToCart, error: addError } = useAddToCart(true);
   const { decreaseCartItem, error: decreaseError } = useDecreaseCartItem();
   const [busyId, setBusyId] = useState<number | null>(null);
-  const {
-    clearCart,
-    loading: clearing,
-    error: clearError,
-  } = useClearCart();
+  const { clearCart, loading: clearing, error: clearError } = useClearCart();
   const [confirmClear, setConfirmClear] = useState(false);
   const [addressId, setAddressId] = useState<number | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState("razorpay");
+  const { placeOrder, loading: placing, error: placeError } = usePlaceOrder();
+  const [placedOrder, setPlacedOrder] = useState<{
+    id: number;
+    totalAmount: number;
+  } | null>(null);
 
   const changeQuantity = async (menuItemId: number, increase: boolean) => {
     setBusyId(menuItemId);
@@ -31,6 +34,29 @@ const CartPage = () => {
     await clearCart().catch(() => null);
     setConfirmClear(false);
   };
+
+  const handlePlaceOrder = async () => {
+    if (!addressId) return;
+    const order = await placeOrder(addressId, paymentMethod).catch(() => null);
+    if (order) {
+      setPlacedOrder(order);
+    }
+  };
+
+  if (placedOrder) {
+    return (
+      <div className="space-y-2 p-6">
+        <h1 className="text-2xl font-bold">Order placed</h1>
+        <p className="text-gray-700">
+          Order #{placedOrder.id}, total ₹{placedOrder.totalAmount}
+        </p>
+        <p className="text-sm text-gray-500">Payment is pending</p>
+        <Link to="/" className="text-sm text-[#E23744] hover:underline">
+          Back to Home
+        </Link>
+      </div>
+    );
+  }
 
   if (loading && !cart) {
     return <p className="p-6 text-gray-500">Loading cart...</p>;
@@ -146,6 +172,41 @@ const CartPage = () => {
         </div>
 
         <SelectAddress selectedId={addressId} onSelect={setAddressId} />
+
+        <div className="space-y-2 rounded-lg bg-white p-4 shadow-sm">
+          <h2 className="font-semibold">Payment method</h2>
+          {["razorpay", "stripe"].map((method) => (
+            <label
+              key={method}
+              className="flex cursor-pointer items-center gap-2 capitalize"
+            >
+              <input
+                type="radio"
+                name="paymentMethod"
+                checked={paymentMethod === method}
+                onChange={() => setPaymentMethod(method)}
+                className="accent-[#E23744]"
+              />
+              {method}
+            </label>
+          ))}
+        </div>
+
+        {placeError && <p className="text-red-500">{placeError.message}</p>}
+
+        <button
+          type="button"
+          onClick={handlePlaceOrder}
+          disabled={!addressId || placing}
+          className="w-full rounded-lg bg-[#E23744] py-3 font-semibold text-white hover:bg-[#d32f3a] disabled:cursor-not-allowed disabled:bg-gray-200"
+        >
+          {placing ? "Placing order..." : "Place order"}
+        </button>
+        {!addressId && (
+          <p className="text-center text-sm text-gray-500">
+            Select a delivery address first
+          </p>
+        )}
       </div>
 
       <ConfirmModal
