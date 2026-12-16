@@ -27,6 +27,18 @@ export class OrderService {
     private readonly dataSource: DataSource,
   ) {}
 
+  async getMyOrders(user: TokenUser) {
+    if (user.role !== 'customer') {
+      throw new ForbiddenException('Only customers have orders');
+    }
+
+    return this.orderRepo.find({
+      where: { userId: user.id, status: true },
+      relations: { items: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   async placeOrder(user: TokenUser, input: PlaceOrderInput) {
     if (user.role !== 'customer') {
       throw new ForbiddenException('Only customers can place orders');

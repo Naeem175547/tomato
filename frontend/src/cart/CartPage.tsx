@@ -51,6 +51,12 @@ const CartPage = () => {
           Order #{placedOrder.id}, total ₹{placedOrder.totalAmount}
         </p>
         <p className="text-sm text-gray-500">Payment is pending</p>
+        <Link
+          to="/orders"
+          className="block text-sm text-[#E23744] hover:underline"
+        >
+          View my orders
+        </Link>
         <Link to="/" className="text-sm text-[#E23744] hover:underline">
           Back to Home
         </Link>

@@ -5,6 +5,7 @@ import CartPage from "./cart/CartPage.tsx";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import MenuItems from "./menu-item/MenuItems.tsx";
+import MyOrders from "./order/MyOrders.tsx";
 import AddRestaurant from "./restaurant/AddRestaurant.tsx";
 import MyRestaurants from "./restaurant/MyRestaurants.tsx";
 import RestaurantPage from "./restaurant/RestaurantPage.tsx";
@@ -128,6 +129,15 @@ const AppRoutes = ({ user, setUser }: Props) => {
         element={
           <ProtectedRoute user={user}>
             <CartPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/orders"
+        element={
+          <ProtectedRoute user={user}>
+            <MyOrders />
           </ProtectedRoute>
         }
       />
