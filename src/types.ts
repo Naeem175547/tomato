@@ -55,3 +55,11 @@ export interface MyCart {
   subtotal: number;
   cartLength: number;
 }
+
+export interface Address {
+  id: number;
+  mobile: string;
+  formattedAddress: string;
+  latitude: number;
+  longitude: number;
+}

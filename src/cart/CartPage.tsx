@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import SelectAddress from "../address/SelectAddress.tsx";
 import ConfirmModal from "../components/ConfirmModal.tsx";
 import { useAddToCart } from "./hooks/useAddToCart.ts";
 import { useClearCart } from "./hooks/useClearCart.ts";
@@ -17,6 +18,7 @@ const CartPage = () => {
     error: clearError,
   } = useClearCart();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [addressId, setAddressId] = useState<number | null>(null);
 
   const changeQuantity = async (menuItemId: number, increase: boolean) => {
     setBusyId(menuItemId);
@@ -142,6 +144,8 @@ const CartPage = () => {
           </span>
           <span className="font-bold">₹{cart.subtotal}</span>
         </div>
+
+        <SelectAddress selectedId={addressId} onSelect={setAddressId} />
       </div>
 
       <ConfirmModal
