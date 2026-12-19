@@ -27,6 +27,16 @@ export class OrderResolver {
 
   @Mutation(() => Order)
   @UseGuards(AuthGuard)
+  updateOrderStatus(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('orderId', { type: () => Int }) orderId: number,
+    @Args('orderStatus') orderStatus: string,
+  ) {
+    return this.orderService.updateOrderStatus(req.user, orderId, orderStatus);
+  }
+
+  @Mutation(() => Order)
+  @UseGuards(AuthGuard)
   placeOrder(
     @Context('req') req: AuthenticatedRequest,
     @Args('input', { type: () => PlaceOrderInput }) input: PlaceOrderInput,
