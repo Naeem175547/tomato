@@ -39,3 +39,21 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+
+  frontend-admin:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    command: npm run dev -- --port 5175 --strictPort
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  frontend-rider:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    command: npm run dev -- --port 5176 --strictPort
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
