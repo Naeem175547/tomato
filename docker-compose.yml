@@ -1,0 +1,32 @@
+services:
+  auth:
+    build: ./services/auth
+    network_mode: host
+    env_file: ./services/auth/.env
+    volumes:
+      - ./services/auth:/app
+      - /app/node_modules
+
+  restaurant:
+    build: ./services/restaurant
+    network_mode: host
+    env_file: ./services/restaurant/.env
+    volumes:
+      - ./services/restaurant:/app
+      - /app/node_modules
+
+  inventory:
+    build: ./services/inventory
+    network_mode: host
+    env_file: ./services/inventory/.env
+    volumes:
+      - ./services/inventory:/app
+      - /app/node_modules 
+
+  frontend:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
