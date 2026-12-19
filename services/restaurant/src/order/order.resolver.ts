@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthGuard } from '../common/guards/auth.guard.js';
 import type { AuthenticatedRequest } from '../common/types/auth.types.js';
 import { PlaceOrderInput } from './dto/place-order.input.js';
@@ -14,6 +14,15 @@ export class OrderResolver {
   @UseGuards(AuthGuard)
   myOrders(@Context('req') req: AuthenticatedRequest) {
     return this.orderService.getMyOrders(req.user);
+  }
+
+  @Query(() => [Order])
+  @UseGuards(AuthGuard)
+  restaurantOrders(
+    @Context('req') req: AuthenticatedRequest,
+    @Args('restaurantId', { type: () => Int }) restaurantId: number,
+  ) {
+    return this.orderService.getRestaurantOrders(req.user, restaurantId);
   }
 
   @Mutation(() => Order)

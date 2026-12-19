@@ -10,6 +10,7 @@ import { DataSource, Repository } from 'typeorm';
 import { Address } from '../address/address.entity.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
+import { Restaurant } from '../restaurant/restaurant.entity.js';
 import { PlaceOrderInput } from './dto/place-order.input.js';
 import { Order, PaymentMethod } from './order.entity.js';
 
@@ -24,6 +25,8 @@ export class OrderService {
     private readonly cartRepo: Repository<CartItem>,
     @InjectRepository(Address)
     private readonly addressRepo: Repository<Address>,
+    @InjectRepository(Restaurant)
+    private readonly restaurantRepo: Repository<Restaurant>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -34,6 +37,27 @@ export class OrderService {
 
     return this.orderRepo.find({
       where: { userId: user.id, status: true },
+      relations: { items: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async getRestaurantOrders(user: TokenUser, restaurantId: number) {
+    if (user.role !== 'seller') {
+      throw new ForbiddenException('Only sellers can see restaurant orders');
+    }
+
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id: restaurantId,
+      ownerId: user.id,
+      status: true,
+    });
+    if (!restaurant) {
+      throw new NotFoundException('Restaurant not found');
+    }
+
+    return this.orderRepo.find({
+      where: { restaurantId, paymentStatus: 'paid', status: true },
       relations: { items: true },
       order: { createdAt: 'DESC' },
     });
