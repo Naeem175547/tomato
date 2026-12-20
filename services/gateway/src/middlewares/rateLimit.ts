@@ -21,7 +21,7 @@ const rateLimit =
 
 export const apiLimiter = rateLimit(
   "rl:api:",
-  100,
+  10,
   60,
   "Too many requests, try again in a minute",
 );
