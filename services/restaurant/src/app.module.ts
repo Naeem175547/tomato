@@ -4,8 +4,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { MenuItemModule } from './menu-item/menu-item.module.js';
 import { RestaurantModule } from './restaurant/restaurant.module.js';
 import { CartModule } from './cart/cart.module.js';
@@ -50,7 +48,5 @@ import { OrderModule } from './order/order.module.js';
     AddressModule,
     OrderModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

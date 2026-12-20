@@ -10,10 +10,17 @@ import { DataSource, Repository } from 'typeorm';
 import { Address } from '../address/address.entity.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
+import { Restaurant } from '../restaurant/restaurant.entity.js';
 import { PlaceOrderInput } from './dto/place-order.input.js';
-import { Order, PaymentMethod } from './order.entity.js';
+import { Order, OrderStatus, PaymentMethod } from './order.entity.js';
 
 const paymentMethods: PaymentMethod[] = ['razorpay', 'stripe'];
+
+const nextSellerStatus: Partial<Record<OrderStatus, OrderStatus>> = {
+  placed: 'accepted',
+  accepted: 'preparing',
+  preparing: 'ready_for_rider',
+};
 
 @Injectable()
 export class OrderService {
@@ -24,6 +31,8 @@ export class OrderService {
     private readonly cartRepo: Repository<CartItem>,
     @InjectRepository(Address)
     private readonly addressRepo: Repository<Address>,
+    @InjectRepository(Restaurant)
+    private readonly restaurantRepo: Repository<Restaurant>,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -37,6 +46,67 @@ export class OrderService {
       relations: { items: true },
       order: { createdAt: 'DESC' },
     });
+  }
+
+  async getRestaurantOrders(user: TokenUser, restaurantId: number) {
+    if (user.role !== 'seller') {
+      throw new ForbiddenException('Only sellers can see restaurant orders');
+    }
+
+    const restaurant = await this.restaurantRepo.findOneBy({
+      id: restaurantId,
+      ownerId: user.id,
+      status: true,
+    });
+    if (!restaurant) {
+      throw new NotFoundException('Restaurant not found');
+    }
+
+    return this.orderRepo.find({
+      where: { restaurantId, paymentStatus: 'paid', status: true },
+      relations: { items: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async updateOrderStatus(
+    user: TokenUser,
+    orderId: number,
+    orderStatus: string,
+  ) {
+    if (user.role !== 'seller') {
+      throw new ForbiddenException('Only sellers can update orders');
+    }
+
+    const order = await this.orderRepo.findOne({
+      where: { id: orderId, status: true },
+      relations: { items: true },
+    });
+    const restaurant =
+      order &&
+      (await this.restaurantRepo.findOneBy({
+        id: order.restaurantId,
+        ownerId: user.id,
+        status: true,
+      }));
+    if (!order || !restaurant) {
+      throw new NotFoundException('Order not found');
+    }
+
+    if (order.paymentStatus !== 'paid') {
+      throw new BadRequestException('Order is not paid');
+    }
+
+    const next = nextSellerStatus[order.orderStatus];
+    if (!next) {
+      throw new BadRequestException('Order can not be changed now');
+    }
+    if (orderStatus !== next) {
+      throw new BadRequestException(`Next status must be ${next}`);
+    }
+
+    order.orderStatus = next;
+    return this.orderRepo.save(order);
   }
 
   async placeOrder(user: TokenUser, input: PlaceOrderInput) {

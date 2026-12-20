@@ -1,0 +1,42 @@
+services:
+  redis:
+    image: redis:8-alpine
+    network_mode: host
+    restart: unless-stopped
+
+  auth:
+    build: ./services/auth
+    network_mode: host
+    env_file: ./services/auth/.env
+    command: sh -c "npm run build && npm run start"
+    restart: unless-stopped
+
+  restaurant:
+    build: ./services/restaurant
+    network_mode: host
+    env_file: ./services/restaurant/.env
+    command: sh -c "npm run build && npm run start:prod"
+    restart: unless-stopped
+
+  inventory:
+    build: ./services/inventory
+    network_mode: host
+    env_file: ./services/inventory/.env
+    command: sh -c "npm run build && npm run start"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    command: sh -c "npm run build && npm run preview -- --port 5173 --strictPort"
+    restart: unless-stopped
+
+  gateway:
+    build: ./services/gateway
+    network_mode: host
+    env_file: ./services/gateway/.env
+    depends_on:
+      - redis
+    command: sh -c "npm run build && npm run start"
+    restart: unless-stopped

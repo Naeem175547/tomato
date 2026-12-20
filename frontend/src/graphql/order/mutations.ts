@@ -10,3 +10,12 @@ export const PLACE_ORDER: TypedDocumentNode<{
     }
   }
 `;
+
+export const UPDATE_ORDER_STATUS = gql`
+  mutation UpdateOrderStatus($orderId: Int!, $orderStatus: String!) {
+    updateOrderStatus(orderId: $orderId, orderStatus: $orderStatus) {
+      id
+      orderStatus
+    }
+  }
+`;

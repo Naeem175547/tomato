@@ -82,3 +82,8 @@ export interface Order {
   createdAt: string;
   items: OrderItem[];
 }
+
+export interface SellerOrder extends Order {
+  formattedAddress: string;
+  mobile: string;
+}

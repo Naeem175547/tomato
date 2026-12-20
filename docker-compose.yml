@@ -1,0 +1,74 @@
+services:
+  redis:
+    image: redis:8-alpine
+    network_mode: host
+    restart: unless-stopped
+
+  auth:
+    build: ./services/auth
+    network_mode: host
+    env_file: ./services/auth/.env
+    volumes:
+      - ./services/auth:/app
+      - /app/node_modules
+
+  restaurant:
+    build: ./services/restaurant
+    network_mode: host
+    env_file: ./services/restaurant/.env
+    volumes:
+      - ./services/restaurant:/app
+      - /app/node_modules
+
+  inventory:
+    build: ./services/inventory
+    network_mode: host
+    env_file: ./services/inventory/.env
+    volumes:
+      - ./services/inventory:/app
+      - /app/node_modules 
+
+  frontend:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  frontend-2:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    command: npm run dev -- --port 5174 --strictPort
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  frontend-admin:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    command: npm run dev -- --port 5175 --strictPort
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  frontend-rider:
+    build: ./frontend
+    network_mode: host
+    env_file: ./frontend/.env
+    command: npm run dev -- --port 5176 --strictPort
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  gateway:
+    build: ./services/gateway
+    network_mode: host
+    env_file: ./services/gateway/.env
+    depends_on:
+      - redis
+    volumes:
+      - ./services/gateway:/app
+      - /app/node_modules

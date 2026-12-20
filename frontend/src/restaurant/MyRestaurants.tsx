@@ -241,6 +241,13 @@ const MyRestaurants = () => {
               >
                 Menu
               </Link>
+
+              <Link
+                to={`/restaurants/${r.id}/orders`}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Orders
+              </Link>
             </div>
           </div>
         ))}
