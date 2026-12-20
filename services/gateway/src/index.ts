@@ -2,6 +2,7 @@ import "dotenv/config";
 import cors from "cors";
 import express from "express";
 import { createProxyMiddleware } from "http-proxy-middleware";
+import { authorize } from "./middlewares/authorize.js";
 import { isAuth } from "./middlewares/isAuth.js";
 import { apiLimiter, loginLimiter } from "./middlewares/rateLimit.js";
 
@@ -17,6 +18,7 @@ app.use(apiLimiter);
 app.use("/api/auth/login", loginLimiter);
 
 app.use(isAuth);
+app.use(authorize);
 
 app.use(
   createProxyMiddleware({
