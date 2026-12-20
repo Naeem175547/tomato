@@ -16,6 +16,13 @@ app.use(isAuth);
 
 app.use(
   createProxyMiddleware({
+    target: process.env.AUTH_SERVICE,
+    pathFilter: "/api/auth",
+  }),
+);
+
+app.use(
+  createProxyMiddleware({
     target: process.env.RESTAURANT_SERVICE,
     pathFilter: "/graphql",
   }),
