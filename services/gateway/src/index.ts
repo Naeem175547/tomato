@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { isAuth } from "./middlewares/isAuth.js";
+import { apiLimiter, loginLimiter } from "./middlewares/rateLimit.js";
 
 const app = express();
 
@@ -11,6 +12,9 @@ app.use(cors());
 app.get("/health", (req, res) => {
   res.json({ status: "ok", service: "gateway" });
 });
+
+app.use(apiLimiter);
+app.use("/api/auth/login", loginLimiter);
 
 app.use(isAuth);
 
