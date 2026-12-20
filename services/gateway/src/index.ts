@@ -15,7 +15,7 @@ app.use(
     target: process.env.RESTAURANT_SERVICE,
     pathFilter: "/graphql",
   }),
-);
+);  
 
 app.use(
   createProxyMiddleware({

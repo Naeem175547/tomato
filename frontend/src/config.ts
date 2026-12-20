@@ -1,3 +1,4 @@
-export const authService = import.meta.env.VITE_AUTH_SERVICE;
-export const restaurantService = import.meta.env.VITE_RESTAURANT_SERVICE;
-export const inventoryService = import.meta.env.VITE_INVENTORY_SERVICE;
+export const apiUrl = import.meta.env.VITE_API_GATEWAY_URL;
+export const authService = apiUrl;
+export const restaurantService = apiUrl;
+export const inventoryService = apiUrl;
