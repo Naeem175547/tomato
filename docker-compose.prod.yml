@@ -26,3 +26,10 @@ services:
     env_file: ./frontend/.env
     command: sh -c "npm run build && npm run preview -- --port 5173 --strictPort"
     restart: unless-stopped
+
+  gateway:
+    build: ./services/gateway
+    network_mode: host
+    env_file: ./services/gateway/.env
+    command: sh -c "npm run build && npm run start"
+    restart: unless-stopped

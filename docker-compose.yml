@@ -57,3 +57,11 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+
+  gateway:
+    build: ./services/gateway
+    network_mode: host
+    env_file: ./services/gateway/.env
+    volumes:
+      - ./services/gateway:/app
+      - /app/node_modules
