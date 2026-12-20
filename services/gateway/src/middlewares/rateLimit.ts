@@ -1,13 +1,34 @@
-import { rateLimit } from "express-rate-limit";
+import type { NextFunction, Request, Response } from "express";
+import { redisClient } from "../config/redis.js";
 
-export const apiLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  limit: 100,
-  message: { message: "Too many requests, try again in a minute" },
-});
+const rateLimit =
+  (prefix: string, limit: number, windowSeconds: number, message: string) =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    const key = `${prefix}${req.ip}`;
+    const count = await redisClient.incr(key);
 
-export const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  message: { message: "Too many login attempts, try again in 15 minutes" },
-});
+    if (count === 1) {
+      await redisClient.expire(key, windowSeconds);
+    }
+
+    if (count > limit) {
+      res.status(429).json({ message });
+      return;
+    }
+
+    next();
+  };
+
+export const apiLimiter = rateLimit(
+  "rl:api:",
+  100,
+  60,
+  "Too many requests, try again in a minute",
+);
+
+export const loginLimiter = rateLimit(
+  "rl:login:",
+  10,
+  15 * 60,
+  "Too many login attempts, try again in 15 minutes",
+);

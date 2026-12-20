@@ -1,4 +1,9 @@
 services:
+  redis:
+    image: redis:8-alpine
+    network_mode: host
+    restart: unless-stopped
+
   auth:
     build: ./services/auth
     network_mode: host
@@ -31,5 +36,7 @@ services:
     build: ./services/gateway
     network_mode: host
     env_file: ./services/gateway/.env
+    depends_on:
+      - redis
     command: sh -c "npm run build && npm run start"
     restart: unless-stopped
