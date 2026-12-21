@@ -1,9 +1,9 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
-import { createProxyMiddleware } from "http-proxy-middleware";
 import { authorize } from "./middlewares/authorize.js";
 import { isAuth } from "./middlewares/isAuth.js";
+import { proxy } from "./middlewares/proxy.js";
 import { apiLimiter, loginLimiter } from "./middlewares/rateLimit.js";
 
 const app = express();
@@ -20,26 +20,18 @@ app.use("/api/auth/login", loginLimiter);
 app.use(isAuth);
 app.use(authorize);
 
-app.use(
-  createProxyMiddleware({
-    target: process.env.AUTH_SERVICE,
-    pathFilter: "/api/auth",
-  }),
-);
+app.use(proxy(process.env.AUTH_SERVICE as string, "/api/auth"));
 
-app.use(
-  createProxyMiddleware({
-    target: process.env.RESTAURANT_SERVICE,
-    pathFilter: "/graphql",
-  }),
-);
+app.use(proxy(process.env.RESTAURANT_SERVICE as string, "/graphql"));
 
-app.use(
-  createProxyMiddleware({
-    target: process.env.INVENTORY_SERVICE,
-    pathFilter: "/api/v1",
-  }),
-);
+app.use(proxy(process.env.INVENTORY_SERVICE as string, "/api/v1"));
+
+// app.use(
+//   createProxyMiddleware({
+//     target: process.env.INVENTORY_SERVICE,
+//     pathFilter: "/api/v1",
+//   }),
+// );
 
 const PORT = process.env.PORT || 8080;
 
