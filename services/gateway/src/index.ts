@@ -26,6 +26,8 @@ app.use(proxy(process.env.RESTAURANT_SERVICE as string, "/graphql"));
 
 app.use(proxy(process.env.INVENTORY_SERVICE as string, "/api/v1"));
 
+app.use(proxy(process.env.UTILS_SERVICE as string, "/api/payment"));
+
 // app.use(
 //   createProxyMiddleware({
 //     target: process.env.INVENTORY_SERVICE,

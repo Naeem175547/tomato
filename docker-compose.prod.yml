@@ -32,6 +32,13 @@ services:
     command: sh -c "npm run build && npm run preview -- --port 5173 --strictPort"
     restart: unless-stopped
 
+  utils:
+    build: ./services/utils
+    network_mode: host
+    env_file: ./services/utils/.env
+    command: sh -c "npm run build && npm run start"
+    restart: unless-stopped
+
   gateway:
     build: ./services/gateway
     network_mode: host

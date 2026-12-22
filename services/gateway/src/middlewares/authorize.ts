@@ -1,7 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 
 const noRoleRoutes = ["/api/auth/me", "/api/auth/add-role"];
-const roleRules = [{ prefix: "/api/v1", roles: ["seller"] }];
+const roleRules = [
+  { prefix: "/api/v1", roles: ["seller"] },
+  { prefix: "/api/payment", roles: ["customer"] },
+];
 
 export const authorize = (req: Request, res: Response, next: NextFunction) => {
   const user = res.user;
