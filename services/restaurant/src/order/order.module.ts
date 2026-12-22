@@ -5,6 +5,7 @@ import { CartItem } from '../cart/cart-item.entity.js';
 import { Restaurant } from '../restaurant/restaurant.entity.js';
 import { OrderItem } from './order-item.entity.js';
 import { Order } from './order.entity.js';
+import { OrderInternalController } from './order-internal.controller.js';
 import { OrderService } from './order.service.js';
 import { OrderResolver } from './order.resolver.js';
 
@@ -12,6 +13,7 @@ import { OrderResolver } from './order.resolver.js';
   imports: [
     TypeOrmModule.forFeature([Order, OrderItem, CartItem, Address, Restaurant]),
   ],
+  controllers: [OrderInternalController],
   providers: [OrderService, OrderResolver],
 })
 export class OrderModule {}
