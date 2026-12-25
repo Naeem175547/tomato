@@ -56,6 +56,13 @@ export class OrderService {
     };
   }
 
+  async markOrderPaid(orderId: number) {
+    await this.orderRepo.update(
+      { id: orderId, paymentStatus: 'pending' },
+      { paymentStatus: 'paid' },
+    );
+  }
+
   async getMyOrders(user: TokenUser) {
     if (user.role !== 'customer') {
       throw new ForbiddenException('Only customers have orders');

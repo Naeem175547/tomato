@@ -24,6 +24,9 @@ services:
     build: ./services/restaurant
     network_mode: host
     env_file: ./services/restaurant/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     command: sh -c "npm run build && npm run start:prod"
     restart: unless-stopped
 

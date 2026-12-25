@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Address } from '../address/address.entity.js';
+import { PaymentConsumer } from '../consumers/payment.consumer.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import { Restaurant } from '../restaurant/restaurant.entity.js';
 import { OrderItem } from './order-item.entity.js';
@@ -14,6 +15,6 @@ import { OrderResolver } from './order.resolver.js';
     TypeOrmModule.forFeature([Order, OrderItem, CartItem, Address, Restaurant]),
   ],
   controllers: [OrderInternalController],
-  providers: [OrderService, OrderResolver],
+  providers: [OrderService, OrderResolver, PaymentConsumer],
 })
 export class OrderModule {}
