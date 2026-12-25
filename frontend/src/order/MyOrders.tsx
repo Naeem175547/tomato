@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { useMyOrders } from "./hooks/useMyOrders.ts";
+import { usePayWithRazorpay } from "./hooks/usePayWithRazorpay.ts";
 
 const MyOrders = () => {
   const { orders, loading, error } = useMyOrders();
+  const { pay, payingId, paidId, error: payError } = usePayWithRazorpay();
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6">
@@ -16,6 +18,8 @@ const MyOrders = () => {
         {loading && <p className="text-gray-500">Loading orders...</p>}
 
         {error && <p className="text-red-500">{error.message}</p>}
+
+        {payError && <p className="text-red-500">{payError}</p>}
 
         {!loading && !error && orders.length === 0 && (
           <p className="text-gray-500">No orders yet</p>
@@ -40,8 +44,7 @@ const MyOrders = () => {
               </div>
 
               <p className="text-sm text-gray-500">
-                Order #{order.id} ·{" "}
-                {new Date(order.createdAt).toLocaleString()}
+                Order #{order.id} · {new Date(order.createdAt).toLocaleString()}
               </p>
 
               <ul className="text-sm text-gray-700">
@@ -58,6 +61,22 @@ const MyOrders = () => {
                 </span>
                 <span className="font-bold">₹{order.totalAmount}</span>
               </div>
+
+              {order.paymentMethod === "razorpay" &&
+                order.paymentStatus === "pending" &&
+                (paidId === order.id ? (
+                  <p className="text-sm font-semibold text-green-600">
+                    Payment successful
+                  </p>
+                ) : (
+                  <button
+                    onClick={() => pay(order.id)}
+                    disabled={payingId !== null}
+                    className="w-full rounded-lg bg-[#E23744] py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {payingId === order.id ? "Opening payment..." : "Pay now"}
+                  </button>
+                ))}
             </li>
           ))}
         </ul>

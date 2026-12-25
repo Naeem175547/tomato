@@ -6,6 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  type Relation,
 } from 'typeorm';
 import { Order } from './order.entity.js';
 
@@ -22,7 +23,7 @@ export class OrderItem {
 
   @ManyToOne(() => Order, (order) => order.items)
   @JoinColumn({ name: 'orderId' })
-  order: Order;
+  order: Relation<Order>;
 
   @Field(() => Int)
   @Column()

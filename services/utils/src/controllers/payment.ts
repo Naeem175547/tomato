@@ -12,6 +12,11 @@ interface OrderForPayment {
 }
 
 export const createRazorpayOrder = async (req: Request, res: Response) => {
+  if (!razorpay) {
+    res.status(503).json({ message: "Razorpay keys missing" });
+    return;
+  }
+
   const user = res.user;
   const orderId = Number(req.body?.orderId);
 
@@ -68,6 +73,11 @@ export const createRazorpayOrder = async (req: Request, res: Response) => {
 };
 
 export const verifyRazorpayPayment = async (req: Request, res: Response) => {
+  if (!razorpay) {
+    res.status(503).json({ message: "Razorpay keys missing" });
+    return;
+  }
+
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
     req.body ?? {};
 

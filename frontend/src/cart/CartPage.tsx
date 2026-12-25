@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import SelectAddress from "../address/SelectAddress.tsx";
 import ConfirmModal from "../components/ConfirmModal.tsx";
+import { usePayWithRazorpay } from "../order/hooks/usePayWithRazorpay.ts";
 import { usePlaceOrder } from "../order/hooks/usePlaceOrder.ts";
 import { useAddToCart } from "./hooks/useAddToCart.ts";
 import { useClearCart } from "./hooks/useClearCart.ts";
@@ -18,6 +19,7 @@ const CartPage = () => {
   const [addressId, setAddressId] = useState<number | null>(null);
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const { placeOrder, loading: placing, error: placeError } = usePlaceOrder();
+  const { pay, payingId, paidId, error: payError } = usePayWithRazorpay();
   const [placedOrder, setPlacedOrder] = useState<{
     id: number;
     totalAmount: number;
@@ -50,7 +52,23 @@ const CartPage = () => {
         <p className="text-gray-700">
           Order #{placedOrder.id}, total ₹{placedOrder.totalAmount}
         </p>
-        <p className="text-sm text-gray-500">Payment is pending</p>
+        {paidId === placedOrder.id ? (
+          <p className="text-sm font-semibold text-green-600">
+            Payment successful
+          </p>
+        ) : (
+          <p className="text-sm text-gray-500">Payment is pending</p>
+        )}
+        {paymentMethod === "razorpay" && paidId !== placedOrder.id && (
+          <button
+            onClick={() => pay(placedOrder.id)}
+            disabled={payingId !== null}
+            className="rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {payingId ? "Opening payment..." : "Pay now"}
+          </button>
+        )}
+        {payError && <p className="text-sm text-red-500">{payError}</p>}
         <Link
           to="/orders"
           className="block text-sm text-[#E23744] hover:underline"

@@ -1,6 +1,13 @@
 import Razorpay from "razorpay";
 
-export const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID as string,
-  key_secret: process.env.RAZORPAY_KEY_SECRET as string,
-});
+const keyId = process.env.RAZORPAY_KEY_ID;
+const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+export const razorpay =
+  keyId && keySecret
+    ? new Razorpay({ key_id: keyId, key_secret: keySecret })
+    : null;
+
+if (!razorpay) {
+  console.log("Razorpay keys missing - payment routes return 503");
+}

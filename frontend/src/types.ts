@@ -87,3 +87,44 @@ export interface SellerOrder extends Order {
   formattedAddress: string;
   mobile: string;
 }
+
+export interface CreatePaymentResponse {
+  razorpayOrderId: string;
+  amount: number;
+  currency: string;
+  key: string;
+}
+
+export interface RazorpayResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  order_id: string;
+  name: string;
+  handler: (response: RazorpayResponse) => void;
+  modal: { ondismiss: () => void };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (
+    event: "payment.failed",
+    callback: (response: { error: { description: string } }) => void,
+  ) => void;
+}
+
+export type RazorpayCheckout = new (
+  options: RazorpayOptions,
+) => RazorpayInstance;
+
+declare global {
+  interface Window {
+    Razorpay?: RazorpayCheckout;
+  }
+}
