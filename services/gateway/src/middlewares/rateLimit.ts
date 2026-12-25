@@ -4,6 +4,11 @@ import { redisClient } from "../config/redis.js";
 const rateLimit =
   (prefix: string, limit: number, windowSeconds: number, message: string) =>
   async (req: Request, res: Response, next: NextFunction) => {
+    if (req.method === "OPTIONS") {
+      next();
+      return;
+    }
+
     const key = `${prefix}${req.ip}`;
     const count = await redisClient.incr(key);
 
@@ -21,7 +26,7 @@ const rateLimit =
 
 export const apiLimiter = rateLimit(
   "rl:api:",
-  10,
+  100,
   60,
   "Too many requests, try again in a minute",
 );

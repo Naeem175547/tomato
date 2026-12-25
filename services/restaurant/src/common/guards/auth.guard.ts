@@ -6,10 +6,7 @@ import {
 } from '@nestjs/common';
 import { GqlExecutionContext, type GqlContextType } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
-import type {
-  AuthenticatedRequest,
-  JwtPayload,
-} from '../types/auth.types.js';
+import type { AuthenticatedRequest, JwtPayload } from '../types/auth.types.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {

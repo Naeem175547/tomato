@@ -36,6 +36,33 @@ export class OrderService {
     private readonly dataSource: DataSource,
   ) {}
 
+  async getOrderForPayment(orderId: number) {
+    const order = await this.orderRepo.findOneBy({ id: orderId, status: true });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    if (order.paymentStatus !== 'pending') {
+      throw new BadRequestException('Order already paid');
+    }
+
+    return {
+      orderId: order.id,
+      userId: order.userId,
+      amount: order.totalAmount,
+      currency: 'INR',
+      paymentMethod: order.paymentMethod,
+    };
+  }
+
+  async markOrderPaid(orderId: number) {
+    await this.orderRepo.update(
+      { id: orderId, paymentStatus: 'pending' },
+      { paymentStatus: 'paid' },
+    );
+  }
+
   async getMyOrders(user: TokenUser) {
     if (user.role !== 'customer') {
       throw new ForbiddenException('Only customers have orders');

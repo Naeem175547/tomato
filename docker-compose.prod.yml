@@ -4,6 +4,15 @@ services:
     network_mode: host
     restart: unless-stopped
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    network_mode: host
+    restart: unless-stopped
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      retries: 10
+
   auth:
     build: ./services/auth
     network_mode: host
@@ -15,6 +24,9 @@ services:
     build: ./services/restaurant
     network_mode: host
     env_file: ./services/restaurant/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     command: sh -c "npm run build && npm run start:prod"
     restart: unless-stopped
 
@@ -30,6 +42,16 @@ services:
     network_mode: host
     env_file: ./frontend/.env
     command: sh -c "npm run build && npm run preview -- --port 5173 --strictPort"
+    restart: unless-stopped
+
+  utils:
+    build: ./services/utils
+    network_mode: host
+    env_file: ./services/utils/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    command: sh -c "npm run build && npm run start"
     restart: unless-stopped
 
   gateway:
