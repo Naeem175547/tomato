@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
+import { publishPaymentSuccess } from "../producers/payment.producer.js";
 import { razorpay } from "../config/razorpay.js";
+import { verifyRazorpaySignature } from "../utils/verifyRazorpay.js";
 
 interface OrderForPayment {
   orderId: number;
@@ -62,5 +64,44 @@ export const createRazorpayOrder = async (req: Request, res: Response) => {
     });
   } catch {
     res.status(502).json({ message: "Could not create Razorpay order" });
+  }
+};
+
+export const verifyRazorpayPayment = async (req: Request, res: Response) => {
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+    req.body ?? {};
+
+  if (
+    typeof razorpay_order_id !== "string" ||
+    typeof razorpay_payment_id !== "string" ||
+    typeof razorpay_signature !== "string"
+  ) {
+    res.status(400).json({ message: "Payment details are required" });
+    return;
+  }
+
+  if (
+    !verifyRazorpaySignature(
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+    )
+  ) {
+    res.status(400).json({ message: "Payment verification failed" });
+    return;
+  }
+
+  try {
+    const razorpayOrder = await razorpay.orders.fetch(razorpay_order_id);
+
+    publishPaymentSuccess({
+      orderId: Number(razorpayOrder.receipt),
+      paymentId: razorpay_payment_id,
+      provider: "razorpay",
+    });
+
+    res.json({ message: "Payment verified successfully" });
+  } catch {
+    res.status(502).json({ message: "Could not verify payment" });
   }
 };

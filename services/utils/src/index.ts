@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import "./config/rabbitmq.js";
 import paymentRoutes from "./routes/payment.js";
 const app = express();
 app.use(express.json());

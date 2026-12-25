@@ -4,6 +4,15 @@ services:
     network_mode: host
     restart: unless-stopped
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    network_mode: host
+    restart: unless-stopped
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      retries: 10
+
   auth:
     build: ./services/auth
     network_mode: host
@@ -36,6 +45,9 @@ services:
     build: ./services/utils
     network_mode: host
     env_file: ./services/utils/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     command: sh -c "npm run build && npm run start"
     restart: unless-stopped
 
