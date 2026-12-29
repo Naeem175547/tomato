@@ -48,11 +48,9 @@ export const getOrderForPayment = async (
   }
 
   if (order.paymentMethod !== provider) {
-    res
-      .status(400)
-      .json({
-        message: `This order is not paid with ${providerNames[provider]}`,
-      });
+    res.status(400).json({
+      message: `This order is not paid with ${providerNames[provider]}`,
+    });
     return null;
   }
 
