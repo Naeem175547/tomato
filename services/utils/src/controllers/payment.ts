@@ -1,15 +1,8 @@
 import type { Request, Response } from "express";
 import { publishPaymentSuccess } from "../producers/payment.producer.js";
 import { razorpay } from "../config/razorpay.js";
+import { getOrderForPayment } from "../utils/getOrderForPayment.js";
 import { verifyRazorpaySignature } from "../utils/verifyRazorpay.js";
-
-interface OrderForPayment {
-  orderId: number;
-  userId: number;
-  amount: number;
-  currency: string;
-  paymentMethod: string;
-}
 
 export const createRazorpayOrder = async (req: Request, res: Response) => {
   if (!razorpay) {
@@ -17,40 +10,8 @@ export const createRazorpayOrder = async (req: Request, res: Response) => {
     return;
   }
 
-  const user = res.user;
-  const orderId = Number(req.body?.orderId);
-
-  if (user?.role !== "customer") {
-    res.status(403).json({ message: "Only customers can pay" });
-    return;
-  }
-
-  if (!Number.isInteger(orderId) || orderId < 1) {
-    res.status(400).json({ message: "orderId is required" });
-    return;
-  }
-
-  const orderRes = await fetch(
-    `${process.env.RESTAURANT_SERVICE}/internal/orders/${orderId}/payment`,
-    {
-      headers: { "x-internal-key": process.env.INTERNAL_SERVICE_KEY as string },
-    },
-  );
-
-  if (!orderRes.ok) {
-    res.status(orderRes.status).json(await orderRes.json());
-    return;
-  }
-
-  const order = (await orderRes.json()) as OrderForPayment;
-
-  if (order.userId !== user.id) {
-    res.status(404).json({ message: "Order not found" });
-    return;
-  }
-
-  if (order.paymentMethod !== "razorpay") {
-    res.status(400).json({ message: "This order is not paid with Razorpay" });
+  const order = await getOrderForPayment(req, res, "razorpay");
+  if (!order) {
     return;
   }
 

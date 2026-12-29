@@ -13,7 +13,8 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "razorpay": "^2.9.9"
+    "razorpay": "^2.9.9",
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
