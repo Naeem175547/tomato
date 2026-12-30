@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import SelectAddress from "../address/SelectAddress.tsx";
 import ConfirmModal from "../components/ConfirmModal.tsx";
 import { usePayWithRazorpay } from "../order/hooks/usePayWithRazorpay.ts";
+import { usePayWithStripe } from "../order/hooks/usePayWithStripe.ts";
 import { usePlaceOrder } from "../order/hooks/usePlaceOrder.ts";
 import { useAddToCart } from "./hooks/useAddToCart.ts";
 import { useClearCart } from "./hooks/useClearCart.ts";
@@ -20,6 +21,7 @@ const CartPage = () => {
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const { placeOrder, loading: placing, error: placeError } = usePlaceOrder();
   const { pay, payingId, paidId, error: payError } = usePayWithRazorpay();
+  const { payWithStripe, stripePayingId, stripeError } = usePayWithStripe();
   const [placedOrder, setPlacedOrder] = useState<{
     id: number;
     totalAmount: number;
@@ -68,7 +70,17 @@ const CartPage = () => {
             {payingId ? "Opening payment..." : "Pay now"}
           </button>
         )}
+        {paymentMethod === "stripe" && (
+          <button
+            onClick={() => payWithStripe(placedOrder.id)}
+            disabled={stripePayingId !== null}
+            className="rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {stripePayingId ? "Opening payment..." : "Pay now"}
+          </button>
+        )}
         {payError && <p className="text-sm text-red-500">{payError}</p>}
+        {stripeError && <p className="text-sm text-red-500">{stripeError}</p>}
         <Link
           to="/orders"
           className="block text-sm text-[#E23744] hover:underline"

@@ -6,6 +6,7 @@ import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 import MenuItems from "./menu-item/MenuItems.tsx";
 import MyOrders from "./order/MyOrders.tsx";
+import PaymentSuccess from "./order/PaymentSuccess.tsx";
 import RestaurantOrders from "./order/RestaurantOrders.tsx";
 import AddRestaurant from "./restaurant/AddRestaurant.tsx";
 import MyRestaurants from "./restaurant/MyRestaurants.tsx";
@@ -139,6 +140,15 @@ const AppRoutes = ({ user, setUser }: Props) => {
         element={
           <ProtectedRoute user={user}>
             <MyOrders />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/payment-success"
+        element={
+          <ProtectedRoute user={user}>
+            <PaymentSuccess />
           </ProtectedRoute>
         }
       />

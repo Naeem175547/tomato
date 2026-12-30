@@ -28,19 +28,28 @@ export const getOrderForPayment = async (
     return null;
   }
 
-  const orderRes = await fetch(
-    `${process.env.RESTAURANT_SERVICE}/internal/orders/${orderId}/payment`,
-    {
-      headers: { "x-internal-key": process.env.INTERNAL_SERVICE_KEY as string },
-    },
-  );
+  let order: OrderForPayment;
 
-  if (!orderRes.ok) {
-    res.status(orderRes.status).json(await orderRes.json());
+  try {
+    const orderRes = await fetch(
+      `${process.env.RESTAURANT_SERVICE}/internal/orders/${orderId}/payment`,
+      {
+        headers: {
+          "x-internal-key": process.env.INTERNAL_SERVICE_KEY as string,
+        },
+      },
+    );
+
+    if (!orderRes.ok) {
+      res.status(orderRes.status).json(await orderRes.json());
+      return null;
+    }
+
+    order = (await orderRes.json()) as OrderForPayment;
+  } catch {
+    res.status(502).json({ message: "Restaurant service unavailable" });
     return null;
   }
-
-  const order = (await orderRes.json()) as OrderForPayment;
 
   if (order.userId !== user.id) {
     res.status(404).json({ message: "Order not found" });
