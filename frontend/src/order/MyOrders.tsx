@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import { useMyOrders } from "./hooks/useMyOrders.ts";
 import { usePayWithRazorpay } from "./hooks/usePayWithRazorpay.ts";
+import { usePayWithStripe } from "./hooks/usePayWithStripe.ts";
 
 const MyOrders = () => {
   const { orders, loading, error } = useMyOrders();
   const { pay, payingId, paidId, error: payError } = usePayWithRazorpay();
+  const { payWithStripe, stripePayingId, stripeError } = usePayWithStripe();
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6">
@@ -20,6 +22,8 @@ const MyOrders = () => {
         {error && <p className="text-red-500">{error.message}</p>}
 
         {payError && <p className="text-red-500">{payError}</p>}
+
+        {stripeError && <p className="text-red-500">{stripeError}</p>}
 
         {!loading && !error && orders.length === 0 && (
           <p className="text-gray-500">No orders yet</p>
@@ -77,6 +81,19 @@ const MyOrders = () => {
                     {payingId === order.id ? "Opening payment..." : "Pay now"}
                   </button>
                 ))}
+
+              {order.paymentMethod === "stripe" &&
+                order.paymentStatus === "pending" && (
+                  <button
+                    onClick={() => payWithStripe(order.id)}
+                    disabled={stripePayingId !== null}
+                    className="w-full rounded-lg bg-[#E23744] py-2 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {stripePayingId === order.id
+                      ? "Opening payment..."
+                      : "Pay now"}
+                  </button>
+                )}
             </li>
           ))}
         </ul>
