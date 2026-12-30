@@ -1,19 +1,33 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { useVerifyStripe } from "./hooks/useVerifyStripe.ts";
 
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
-  const sessionId = searchParams.get("session_id");
+  const { loading, orderId, error } = useVerifyStripe(
+    searchParams.get("session_id"),
+  );
 
   return (
     <div className="space-y-2 p-6">
-      <h1 className="text-2xl font-bold">Payment</h1>
-      <p className="text-sm text-gray-500">Session: {sessionId}</p>
-      <Link
-        to="/orders"
-        className="block text-sm text-[#E23744] hover:underline"
-      >
-        View my orders
-      </Link>
+      {loading && <p className="text-gray-500">Checking your payment...</p>}
+
+      {error && <p className="text-red-500">{error}</p>}
+
+      {orderId && (
+        <>
+          <h1 className="text-2xl font-bold">Payment successful</h1>
+          <p className="text-gray-700">Order #{orderId} is paid</p>
+        </>
+      )}
+
+      {!loading && (
+        <Link
+          to="/orders"
+          className="block text-sm text-[#E23744] hover:underline"
+        >
+          View my orders
+        </Link>
+      )}
     </div>
   );
 };
