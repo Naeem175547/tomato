@@ -4,6 +4,7 @@ import { Address } from '../address/address.entity.js';
 import { PaymentConsumer } from '../consumers/payment.consumer.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import { ExpireOrdersJob } from '../jobs/expire-orders.job.js';
+import { OrderProducer } from '../producers/order.producer.js';
 import { Restaurant } from '../restaurant/restaurant.entity.js';
 import { OrderItem } from './order-item.entity.js';
 import { Order } from './order.entity.js';
@@ -16,6 +17,12 @@ import { OrderResolver } from './order.resolver.js';
     TypeOrmModule.forFeature([Order, OrderItem, CartItem, Address, Restaurant]),
   ],
   controllers: [OrderInternalController],
-  providers: [OrderService, OrderResolver, PaymentConsumer, ExpireOrdersJob],
+  providers: [
+    OrderService,
+    OrderResolver,
+    PaymentConsumer,
+    ExpireOrdersJob,
+    OrderProducer,
+  ],
 })
 export class OrderModule {}

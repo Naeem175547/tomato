@@ -11,6 +11,7 @@ import { Address } from '../address/address.entity.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
 import { Restaurant } from '../restaurant/restaurant.entity.js';
+import { OrderProducer } from '../producers/order.producer.js';
 import { PlaceOrderInput } from './dto/place-order.input.js';
 import { Order, OrderStatus, PaymentMethod } from './order.entity.js';
 
@@ -34,6 +35,7 @@ export class OrderService {
     @InjectRepository(Restaurant)
     private readonly restaurantRepo: Repository<Restaurant>,
     private readonly dataSource: DataSource,
+    private readonly orderProducer: OrderProducer,
   ) {}
 
   async getOrderForPayment(orderId: number) {
@@ -149,7 +151,18 @@ export class OrderService {
     }
 
     order.orderStatus = next;
-    return this.orderRepo.save(order);
+    const saved = await this.orderRepo.save(order);
+
+    if (next === 'ready_for_rider') {
+      this.orderProducer.publishOrderReady({
+        orderId: order.id,
+        restaurantId: restaurant.id,
+        latitude: restaurant.latitude,
+        longitude: restaurant.longitude,
+      });
+    }
+
+    return saved;
   }
 
   async placeOrder(user: TokenUser, input: PlaceOrderInput) {
