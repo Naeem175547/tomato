@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { RiderModule } from './rider/rider.module.js';
@@ -19,6 +20,14 @@ import { RiderModule } from './rider/rider.module.js';
         database: config.get<string>('DB_NAME'),
         autoLoadEntities: true,
         synchronize: false,
+      }),
+    }),
+
+    JwtModule.registerAsync({
+      global: true,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SEC'),
       }),
     }),
 
