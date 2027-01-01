@@ -46,7 +46,9 @@ export class OrderService {
     if (order.paymentStatus !== 'pending') {
       throw new BadRequestException('Order already paid');
     }
-
+    if (order.expiresAt && order.expiresAt < new Date()) {
+      throw new BadRequestException('Order expired, please place it again');
+    }
     return {
       orderId: order.id,
       userId: order.userId,
