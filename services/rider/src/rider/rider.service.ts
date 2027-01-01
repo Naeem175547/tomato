@@ -6,11 +6,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { getDistance } from 'geolib';
+import { IsNull, Not, Repository } from 'typeorm';
 import type { TokenUser } from '../common/types/auth.types.js';
 import type { CreateRiderProfileDto } from './dto/create-rider-profile.dto.js';
 import type { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
 import { Rider } from './rider.entity.js';
+
+const NEARBY_RIDER_KM = 5;
 
 @Injectable()
 export class RiderService {
@@ -110,5 +113,30 @@ export class RiderService {
     rider.lastActiveAt = new Date();
 
     return this.riderRepo.save(rider);
+  }
+
+  async findNearbyRiders(latitude: number, longitude: number) {
+    const riders = await this.riderRepo.findBy({
+      isAvailable: true,
+      isVerified: true,
+      status: true,
+      latitude: Not(IsNull()),
+      longitude: Not(IsNull()),
+    });
+
+    return riders
+      .map((rider) => ({
+        userId: rider.userId,
+        distanceKm:
+          getDistance(
+            { latitude, longitude },
+            {
+              latitude: rider.latitude as number,
+              longitude: rider.longitude as number,
+            },
+          ) / 1000,
+      }))
+      .filter((rider) => rider.distanceKm <= NEARBY_RIDER_KM)
+      .sort((a, b) => a.distanceKm - b.distanceKm);
   }
 }

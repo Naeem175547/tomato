@@ -36,6 +36,9 @@ services:
     build: ./services/rider
     network_mode: host
     env_file: ./services/rider/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     volumes:
       - ./services/rider:/app
       - /app/node_modules
