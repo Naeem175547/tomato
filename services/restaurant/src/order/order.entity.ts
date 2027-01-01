@@ -100,6 +100,14 @@ export class Order {
   @Column({ type: 'varchar', default: 'pending' })
   paymentStatus: PaymentStatus;
 
+  @Field(() => Int, { nullable: true })
+  @Column({ type: 'int', nullable: true })
+  riderUserId: number | null;
+
+  @Field(() => String, { nullable: true })
+  @Column({ type: 'varchar', length: 15, nullable: true })
+  riderPhone: string | null;
+
   @Field(() => Date, { nullable: true })
   @Column({ type: 'datetime', nullable: true })
   expiresAt: Date | null;
