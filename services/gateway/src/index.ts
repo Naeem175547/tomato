@@ -28,6 +28,8 @@ app.use(proxy(process.env.INVENTORY_SERVICE as string, "/api/v1"));
 
 app.use(proxy(process.env.UTILS_SERVICE as string, "/api/payment"));
 
+app.use(proxy(process.env.RIDER_SERVICE as string, "/api/rider"));
+
 // app.use(
 //   createProxyMiddleware({
 //     target: process.env.INVENTORY_SERVICE,

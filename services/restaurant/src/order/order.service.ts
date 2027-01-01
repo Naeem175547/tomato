@@ -6,11 +6,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { getDistance } from 'geolib';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, LessThan, Repository } from 'typeorm';
 import { Address } from '../address/address.entity.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
 import { Restaurant } from '../restaurant/restaurant.entity.js';
+import { OrderProducer } from '../producers/order.producer.js';
 import { PlaceOrderInput } from './dto/place-order.input.js';
 import { Order, OrderStatus, PaymentMethod } from './order.entity.js';
 
@@ -34,6 +35,7 @@ export class OrderService {
     @InjectRepository(Restaurant)
     private readonly restaurantRepo: Repository<Restaurant>,
     private readonly dataSource: DataSource,
+    private readonly orderProducer: OrderProducer,
   ) {}
 
   async getOrderForPayment(orderId: number) {
@@ -46,7 +48,9 @@ export class OrderService {
     if (order.paymentStatus !== 'pending') {
       throw new BadRequestException('Order already paid');
     }
-
+    if (order.expiresAt && order.expiresAt < new Date()) {
+      throw new BadRequestException('Order expired, please place it again');
+    }
     return {
       orderId: order.id,
       userId: order.userId,
@@ -61,6 +65,20 @@ export class OrderService {
       { id: orderId, paymentStatus: 'pending' },
       { paymentStatus: 'paid' },
     );
+  }
+
+  async cancelExpiredOrders() {
+    const result = await this.orderRepo.update(
+      {
+        paymentStatus: 'pending',
+        orderStatus: 'placed',
+        expiresAt: LessThan(new Date()),
+        status: true,
+      },
+      { orderStatus: 'cancelled' },
+    );
+
+    return result.affected ?? 0;
   }
 
   async getMyOrders(user: TokenUser) {
@@ -133,7 +151,18 @@ export class OrderService {
     }
 
     order.orderStatus = next;
-    return this.orderRepo.save(order);
+    const saved = await this.orderRepo.save(order);
+
+    if (next === 'ready_for_rider') {
+      this.orderProducer.publishOrderReady({
+        orderId: order.id,
+        restaurantId: restaurant.id,
+        latitude: restaurant.latitude,
+        longitude: restaurant.longitude,
+      });
+    }
+
+    return saved;
   }
 
   async placeOrder(user: TokenUser, input: PlaceOrderInput) {

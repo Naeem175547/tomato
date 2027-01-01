@@ -33,7 +33,8 @@ export const createStripeSession = async (req: Request, res: Response) => {
     });
 
     res.json({ url: session.url });
-  } catch {
+  } catch (err) {
+    console.error("Stripe create failed:", (err as Error).message);
     res.status(502).json({ message: "Could not create Stripe session" });
   }
 };
