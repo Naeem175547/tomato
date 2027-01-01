@@ -30,6 +30,13 @@ services:
     command: sh -c "npm run build && npm run start:prod"
     restart: unless-stopped
 
+  rider:
+    build: ./services/rider
+    network_mode: host
+    env_file: ./services/rider/.env
+    command: sh -c "npm run build && npm run start:prod"
+    restart: unless-stopped
+
   inventory:
     build: ./services/inventory
     network_mode: host

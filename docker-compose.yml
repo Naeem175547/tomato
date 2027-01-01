@@ -32,6 +32,14 @@ services:
       - ./services/restaurant:/app
       - /app/node_modules
 
+  rider:
+    build: ./services/rider
+    network_mode: host
+    env_file: ./services/rider/.env
+    volumes:
+      - ./services/rider:/app
+      - /app/node_modules
+
   inventory:
     build: ./services/inventory
     network_mode: host
