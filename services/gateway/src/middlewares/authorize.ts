@@ -4,6 +4,7 @@ const noRoleRoutes = ["/api/auth/me", "/api/auth/add-role"];
 const roleRules = [
   { prefix: "/api/v1", roles: ["seller"] },
   { prefix: "/api/payment", roles: ["customer"] },
+  { prefix: "/api/rider", roles: ["rider"] },
 ];
 
 export const authorize = (req: Request, res: Response, next: NextFunction) => {
