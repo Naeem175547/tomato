@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { TokenUser } from '../common/types/auth.types.js';
 import type { CreateRiderProfileDto } from './dto/create-rider-profile.dto.js';
+import type { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
 import { Rider } from './rider.entity.js';
 
 @Injectable()
@@ -70,6 +71,43 @@ export class RiderService {
       aadharNumber,
       drivingLicenseNumber,
     });
+
+    return this.riderRepo.save(rider);
+  }
+
+  async updateAvailability(user: TokenUser, input: UpdateAvailabilityDto) {
+    if (typeof input.isAvailable !== 'boolean') {
+      throw new BadRequestException('isAvailable must be true or false');
+    }
+
+    const rider = await this.getMyProfile(user);
+
+    if (input.isAvailable) {
+      if (!rider.isVerified) {
+        throw new ForbiddenException('Rider is not verified yet');
+      }
+
+      const { latitude, longitude } = input;
+
+      if (
+        typeof latitude !== 'number' ||
+        typeof longitude !== 'number' ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+      ) {
+        throw new BadRequestException(
+          'Valid latitude and longitude are required',
+        );
+      }
+
+      rider.latitude = latitude;
+      rider.longitude = longitude;
+    }
+
+    rider.isAvailable = input.isAvailable;
+    rider.lastActiveAt = new Date();
 
     return this.riderRepo.save(rider);
   }
