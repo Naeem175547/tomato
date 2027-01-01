@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { getDistance } from 'geolib';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, LessThan, Repository } from 'typeorm';
 import { Address } from '../address/address.entity.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
@@ -63,6 +63,20 @@ export class OrderService {
       { id: orderId, paymentStatus: 'pending' },
       { paymentStatus: 'paid' },
     );
+  }
+
+  async cancelExpiredOrders() {
+    const result = await this.orderRepo.update(
+      {
+        paymentStatus: 'pending',
+        orderStatus: 'placed',
+        expiresAt: LessThan(new Date()),
+        status: true,
+      },
+      { orderStatus: 'cancelled' },
+    );
+
+    return result.affected ?? 0;
   }
 
   async getMyOrders(user: TokenUser) {

@@ -68,6 +68,7 @@ const MyOrders = () => {
 
               {order.paymentMethod === "razorpay" &&
                 order.paymentStatus === "pending" &&
+                order.orderStatus !== "cancelled" &&
                 (paidId === order.id ? (
                   <p className="text-sm font-semibold text-green-600">
                     Payment successful
@@ -83,7 +84,8 @@ const MyOrders = () => {
                 ))}
 
               {order.paymentMethod === "stripe" &&
-                order.paymentStatus === "pending" && (
+                order.paymentStatus === "pending" &&
+                order.orderStatus !== "cancelled" && (
                   <button
                     onClick={() => payWithStripe(order.id)}
                     disabled={stripePayingId !== null}
