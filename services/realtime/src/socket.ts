@@ -13,7 +13,7 @@ interface JwtPayload {
 export let io: Server;
 export const initSocket = (httpServer: HttpServer) => {
   io = new Server(httpServer, {
-    cors: { origin: process.env.FRONTEND_URL },
+    cors: { origin: process.env.FRONTEND_URL?.split(",") },
   });
 
   io.use((socket, next) => {

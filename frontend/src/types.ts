@@ -110,6 +110,12 @@ export interface RiderOrder extends Order {
   riderAmount: number;
 }
 
+export interface OrderAvailable {
+  orderId: number;
+  restaurantId: number;
+  distanceKm: number;
+}
+
 export interface CreatePaymentResponse {
   razorpayOrderId: string;
   amount: number;

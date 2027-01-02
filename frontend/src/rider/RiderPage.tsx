@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCurrentLocation } from "../hooks/useCurrentLocation.ts";
+import { socket } from "../socket.ts";
+import type { OrderAvailable } from "../types.ts";
 import CurrentOrderCard from "./CurrentOrderCard.tsx";
 import { useCurrentRiderOrder } from "./hooks/useCurrentRiderOrder.ts";
 import { useRiderProfile } from "./hooks/useRiderProfile.ts";
@@ -8,6 +11,26 @@ import RiderProfileForm from "./RiderProfileForm.tsx";
 
 const RiderPage = () => {
   const { rider, setRider, loading, error } = useRiderProfile();
+  const [newOrders, setNewOrders] = useState<OrderAvailable[]>([]);
+
+  useEffect(() => {
+    const onOrderAvailable = (data: OrderAvailable) => {
+      setNewOrders((current) =>
+        current.some((o) => o.orderId === data.orderId)
+          ? current
+          : [data, ...current],
+      );
+    };
+
+    socket.connect();
+    socket.on("order:available", onOrderAvailable);
+
+    return () => {
+      socket.off("order:available", onOrderAvailable);
+      socket.disconnect();
+    };
+  }, []);
+
   const {
     order,
     setOrder,
@@ -124,6 +147,30 @@ const RiderPage = () => {
 
         {rider && order && (
           <CurrentOrderCard order={order} onUpdated={handleOrderUpdated} />
+        )}
+
+        {rider?.isAvailable && !order && (
+          <div className="space-y-2 rounded-lg bg-white p-4 shadow-sm">
+            <h2 className="font-semibold">New orders</h2>
+
+            {newOrders.length === 0 && (
+              <p className="text-sm text-gray-500">
+                Waiting for orders near you...
+              </p>
+            )}
+
+            <ul className="space-y-2">
+              {newOrders.map((o) => (
+                <li
+                  key={o.orderId}
+                  className="flex items-center justify-between rounded-lg border border-gray-200 p-3 text-sm"
+                >
+                  <span className="font-medium">Order #{o.orderId}</span>
+                  <span className="text-gray-500">{o.distanceKm} km away</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </div>
