@@ -88,6 +88,20 @@ export interface SellerOrder extends Order {
   mobile: string;
 }
 
+export interface Rider {
+  id: number;
+  userId: number;
+  picture: string | null;
+  phone: string;
+  aadharNumber: string;
+  drivingLicenseNumber: string;
+  isVerified: boolean;
+  isAvailable: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  lastActiveAt: string | null;
+}
+
 export interface CreatePaymentResponse {
   razorpayOrderId: string;
   amount: number;
