@@ -14,6 +14,7 @@ import { IsNull, Not, Repository } from 'typeorm';
 import type { TokenUser } from '../common/types/auth.types.js';
 import type { CreateRiderProfileDto } from './dto/create-rider-profile.dto.js';
 import type { UpdateAvailabilityDto } from './dto/update-availability.dto.js';
+import type { UpdateOrderStatusDto } from './dto/update-order-status.dto.js';
 import { Rider } from './rider.entity.js';
 
 const NEARBY_RIDER_KM = 5;
@@ -164,6 +165,67 @@ export class RiderService {
 
     return {
       message: 'Order accepted',
+      orderId: data.orderId,
+      orderStatus: data.orderStatus,
+    };
+  }
+
+  async updateOrderStatus(
+    user: TokenUser,
+    orderId: number,
+    input: UpdateOrderStatusDto,
+  ) {
+    if (!['picked_up', 'delivered'].includes(input.orderStatus)) {
+      throw new BadRequestException(
+        'orderStatus must be picked_up or delivered',
+      );
+    }
+
+    const rider = await this.getMyProfile(user);
+    let response: Response;
+
+    try {
+      response = await fetch(
+        `${this.config.getOrThrow<string>('RESTAURANT_SERVICE')}/internal/orders/${orderId}/rider-status`,
+        {
+          method: 'PATCH',
+          headers: {
+            'content-type': 'application/json',
+            'x-internal-key': this.config.getOrThrow<string>(
+              'INTERNAL_SERVICE_KEY',
+            ),
+          },
+          body: JSON.stringify({
+            riderUserId: rider.userId,
+            orderStatus: input.orderStatus,
+          }),
+        },
+      );
+    } catch {
+      throw new BadGatewayException('Restaurant service unavailable');
+    }
+
+    if (!response.ok) {
+      const error = (await response.json()) as { message?: string };
+      throw new HttpException(
+        error.message ?? 'Could not update order',
+        response.status,
+      );
+    }
+
+    const data = (await response.json()) as {
+      orderId: number;
+      orderStatus: string;
+    };
+
+    if (data.orderStatus === 'delivered') {
+      rider.isAvailable = true;
+      rider.lastActiveAt = new Date();
+      await this.riderRepo.save(rider);
+    }
+
+    return {
+      message: `Order ${data.orderStatus.replace('_', ' ')}`,
       orderId: data.orderId,
       orderStatus: data.orderStatus,
     };
