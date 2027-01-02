@@ -1,10 +1,13 @@
 import {
   BadRequestException,
+  BadGatewayException,
   ConflictException,
   ForbiddenException,
+  HttpException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { getDistance } from 'geolib';
 import { IsNull, Not, Repository } from 'typeorm';
@@ -20,6 +23,7 @@ export class RiderService {
   constructor(
     @InjectRepository(Rider)
     private readonly riderRepo: Repository<Rider>,
+    private readonly config: ConfigService,
   ) {}
 
   async getMyProfile(user: TokenUser) {
@@ -113,6 +117,56 @@ export class RiderService {
     rider.lastActiveAt = new Date();
 
     return this.riderRepo.save(rider);
+  }
+
+  async acceptOrder(user: TokenUser, orderId: number) {
+    const rider = await this.getMyProfile(user);
+    if (!rider.isVerified || !rider.isAvailable) {
+      throw new ForbiddenException('Go online  to accept orders');
+    }
+    let response: Response;
+    try {
+      response = await fetch(
+        `${this.config.getOrThrow<string>('RESTAURANT_SERVICE')}/internal/orders/${orderId}/assign-rider`,
+        {
+          method: 'PATCH',
+          headers: {
+            'content-type': 'application/json',
+            'x-internal-key': this.config.getOrThrow<string>(
+              'INTERNAL_SERVICE_KEY',
+            ),
+          },
+          body: JSON.stringify({
+            riderUserId: rider.userId,
+            riderPhone: rider.phone,
+          }),
+        },
+      );
+    } catch {
+      throw new BadGatewayException('Restaurant service unavailable');
+    }
+
+    if (!response.ok) {
+      const error = (await response.json()) as { message?: string };
+      throw new HttpException(
+        error.message ?? 'Could not accept order',
+        response.status,
+      );
+    }
+
+    const data = (await response.json()) as {
+      orderId: number;
+      orderStatus: string;
+    };
+
+    rider.isAvailable = false;
+    await this.riderRepo.save(rider);
+
+    return {
+      message: 'Order accepted',
+      orderId: data.orderId,
+      orderStatus: data.orderStatus,
+    };
   }
 
   async findNearbyRiders(latitude: number, longitude: number) {

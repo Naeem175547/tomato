@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  ParseIntPipe,
   Patch,
   Post,
   Req,
@@ -37,5 +39,13 @@ export class RiderController {
     @Body() body: UpdateAvailabilityDto,
   ) {
     return this.riderService.updateAvailability(req.user, body);
+  }
+
+  @Post('orders/:orderId/accept')
+  acceptOrder(
+    @Req() req: AuthenticatedRequest,
+    @Param('orderId', ParseIntPipe) orderId: number,
+  ) {
+    return this.riderService.acceptOrder(req.user, orderId);
   }
 }
