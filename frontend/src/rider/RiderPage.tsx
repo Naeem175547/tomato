@@ -10,9 +10,19 @@ const RiderPage = () => {
   const { rider, setRider, loading, error } = useRiderProfile();
   const {
     order,
+    setOrder,
     loading: orderLoading,
     error: orderError,
   } = useCurrentRiderOrder();
+
+  const handleOrderUpdated = (orderStatus: "picked_up" | "delivered") => {
+    if (orderStatus === "delivered") {
+      setOrder(null);
+      setRider((current) => current && { ...current, isAvailable: true });
+      return;
+    }
+    setOrder((current) => current && { ...current, orderStatus });
+  };
   const { latitude, longitude, locationError, locating } = useCurrentLocation();
   const {
     updateAvailability,
@@ -112,7 +122,9 @@ const RiderPage = () => {
 
         {rider && orderError && <p className="text-red-500">{orderError}</p>}
 
-        {rider && order && <CurrentOrderCard order={order} />}
+        {rider && order && (
+          <CurrentOrderCard order={order} onUpdated={handleOrderUpdated} />
+        )}
       </div>
     </div>
   );

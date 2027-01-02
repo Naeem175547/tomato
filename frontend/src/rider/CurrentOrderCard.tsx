@@ -1,10 +1,22 @@
 import type { RiderOrder } from "../types.ts";
+import { useUpdateRiderOrderStatus } from "./hooks/useUpdateRiderOrderStatus.ts";
 
 interface Props {
   order: RiderOrder;
+  onUpdated: (orderStatus: "picked_up" | "delivered") => void;
 }
 
-const CurrentOrderCard = ({ order }: Props) => {
+const CurrentOrderCard = ({ order, onUpdated }: Props) => {
+  const { updateStatus, loading, error } = useUpdateRiderOrderStatus();
+  const next =
+    order.orderStatus === "rider_assigned" ? "picked_up" : "delivered";
+
+  const handleClick = async () => {
+    const result = await updateStatus(order.id, next);
+    if (result) {
+      onUpdated(result.orderStatus);
+    }
+  };
   return (
     <div className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
       <div className="flex items-center justify-between">
@@ -43,6 +55,20 @@ const CurrentOrderCard = ({ order }: Props) => {
           ₹{order.riderAmount}
         </span>
       </p>
+
+      {error && <p className="text-sm text-red-500">{error}</p>}
+
+      <button
+        onClick={handleClick}
+        disabled={loading}
+        className="w-full rounded-lg bg-[#E23744] py-2 text-sm font-semibold text-white hover:bg-[#d32f3a] disabled:opacity-50"
+      >
+        {loading
+          ? "Please wait..."
+          : next === "picked_up"
+            ? "Picked up"
+            : "Delivered"}
+      </button>
     </div>
   );
 };
