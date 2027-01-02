@@ -4,6 +4,7 @@ import { useCurrentLocation } from "../hooks/useCurrentLocation.ts";
 import { socket } from "../socket.ts";
 import type { OrderAvailable } from "../types.ts";
 import CurrentOrderCard from "./CurrentOrderCard.tsx";
+import { useAcceptOrder } from "./hooks/useAcceptOrder.ts";
 import { useCurrentRiderOrder } from "./hooks/useCurrentRiderOrder.ts";
 import { useRiderProfile } from "./hooks/useRiderProfile.ts";
 import { useUpdateAvailability } from "./hooks/useUpdateAvailability.ts";
@@ -34,9 +35,21 @@ const RiderPage = () => {
   const {
     order,
     setOrder,
+    reload: reloadOrder,
     loading: orderLoading,
     error: orderError,
   } = useCurrentRiderOrder();
+
+  const { acceptOrder, acceptingId, error: acceptError } = useAcceptOrder();
+
+  const handleAccept = async (orderId: number) => {
+    const result = await acceptOrder(orderId);
+    if (result) {
+      setNewOrders([]);
+      setRider((current) => current && { ...current, isAvailable: false });
+      await reloadOrder();
+    }
+  };
 
   const handleOrderUpdated = (orderStatus: "picked_up" | "delivered") => {
     if (orderStatus === "delivered") {
@@ -159,14 +172,27 @@ const RiderPage = () => {
               </p>
             )}
 
+            {acceptError && (
+              <p className="text-sm text-red-500">{acceptError}</p>
+            )}
+
             <ul className="space-y-2">
               {newOrders.map((o) => (
                 <li
                   key={o.orderId}
                   className="flex items-center justify-between rounded-lg border border-gray-200 p-3 text-sm"
                 >
-                  <span className="font-medium">Order #{o.orderId}</span>
-                  <span className="text-gray-500">{o.distanceKm} km away</span>
+                  <div>
+                    <p className="font-medium">Order #{o.orderId}</p>
+                    <p className="text-gray-500">{o.distanceKm} km away</p>
+                  </div>
+                  <button
+                    onClick={() => handleAccept(o.orderId)}
+                    disabled={acceptingId !== null}
+                    className="rounded-lg bg-[#E23744] px-4 py-2 text-sm font-semibold text-white hover:bg-[#d32f3a] disabled:opacity-50"
+                  >
+                    {acceptingId === o.orderId ? "Accepting..." : "Accept"}
+                  </button>
                 </li>
               ))}
             </ul>
