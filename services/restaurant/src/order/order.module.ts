@@ -5,6 +5,7 @@ import { PaymentConsumer } from '../consumers/payment.consumer.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import { ExpireOrdersJob } from '../jobs/expire-orders.job.js';
 import { OrderProducer } from '../producers/order.producer.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 import { Restaurant } from '../restaurant/restaurant.entity.js';
 import { OrderItem } from './order-item.entity.js';
 import { Order } from './order.entity.js';
@@ -23,6 +24,7 @@ import { OrderResolver } from './order.resolver.js';
     PaymentConsumer,
     ExpireOrdersJob,
     OrderProducer,
+    RealtimeService,
   ],
 })
 export class OrderModule {}

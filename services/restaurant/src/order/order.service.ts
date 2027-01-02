@@ -13,6 +13,7 @@ import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
 import { Restaurant } from '../restaurant/restaurant.entity.js';
 import { OrderProducer } from '../producers/order.producer.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 import { PlaceOrderInput } from './dto/place-order.input.js';
 import { Order, OrderStatus, PaymentMethod } from './order.entity.js';
 
@@ -42,6 +43,7 @@ export class OrderService {
     private readonly restaurantRepo: Repository<Restaurant>,
     private readonly dataSource: DataSource,
     private readonly orderProducer: OrderProducer,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async getOrderForPayment(orderId: number) {
@@ -241,6 +243,11 @@ export class OrderService {
         longitude: restaurant.longitude,
       });
     }
+
+    this.realtime.emitToUser(order.userId, 'order:status', {
+      orderId: order.id,
+      orderStatus: next,
+    });
 
     return saved;
   }
