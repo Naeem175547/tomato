@@ -1,9 +1,33 @@
 import { Link } from "react-router-dom";
+import { useCurrentLocation } from "../hooks/useCurrentLocation.ts";
 import { useRiderProfile } from "./hooks/useRiderProfile.ts";
+import { useUpdateAvailability } from "./hooks/useUpdateAvailability.ts";
 import RiderProfileForm from "./RiderProfileForm.tsx";
 
 const RiderPage = () => {
   const { rider, setRider, loading, error } = useRiderProfile();
+  const { latitude, longitude, locationError, locating } = useCurrentLocation();
+  const {
+    updateAvailability,
+    loading: changing,
+    error: availabilityError,
+  } = useUpdateAvailability();
+
+  const toggleOnline = async () => {
+    if (!rider) return;
+
+    const updated = rider.isAvailable
+      ? await updateAvailability({ isAvailable: false })
+      : await updateAvailability({
+          isAvailable: true,
+          latitude: latitude ?? undefined,
+          longitude: longitude ?? undefined,
+        });
+
+    if (updated) {
+      setRider(updated);
+    }
+  };
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6">
       <div className="mx-auto max-w-md space-y-4">
@@ -44,6 +68,34 @@ const RiderPage = () => {
                 <span className="font-semibold text-gray-500">Offline</span>
               )}
             </p>
+
+            {rider.isVerified && (
+              <button
+                onClick={toggleOnline}
+                disabled={changing || (!rider.isAvailable && latitude === null)}
+                className={`w-full rounded-lg py-2 text-sm font-semibold text-white disabled:opacity-50 ${
+                  rider.isAvailable
+                    ? "bg-gray-500 hover:bg-gray-600"
+                    : "bg-green-600 hover:bg-green-700"
+                }`}
+              >
+                {changing
+                  ? "Please wait..."
+                  : rider.isAvailable
+                    ? "Go offline"
+                    : locating
+                      ? "Getting location..."
+                      : "Go online"}
+              </button>
+            )}
+
+            {!rider.isAvailable && locationError && (
+              <p className="text-sm text-red-500">{locationError}</p>
+            )}
+
+            {availabilityError && (
+              <p className="text-sm text-red-500">{availabilityError}</p>
+            )}
           </div>
         )}
       </div>
