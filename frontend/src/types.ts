@@ -102,6 +102,14 @@ export interface Rider {
   lastActiveAt: string | null;
 }
 
+export interface RiderOrder extends Order {
+  formattedAddress: string;
+  mobile: string;
+  latitude: number;
+  longitude: number;
+  riderAmount: number;
+}
+
 export interface CreatePaymentResponse {
   razorpayOrderId: string;
   amount: number;
