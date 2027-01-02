@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { useRiderProfile } from "./hooks/useRiderProfile.ts";
+import RiderProfileForm from "./RiderProfileForm.tsx";
 
 const RiderPage = () => {
-  const { rider, loading, error } = useRiderProfile();
+  const { rider, setRider, loading, error } = useRiderProfile();
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6">
       <div className="mx-auto max-w-md space-y-4">
@@ -14,7 +15,7 @@ const RiderPage = () => {
         {loading && <p className="text-gray-500">Loading profile...</p>}
         {error && <p className="text-red-500">{error}</p>}
         {!loading && !error && !rider && (
-          <p className="text-gray-500">No rider profile yet</p>
+          <RiderProfileForm onCreated={setRider} />
         )}
         {rider && (
           <div className="space-y-2 rounded-lg bg-white p-4 shadow-sm">
