@@ -47,6 +47,14 @@ export class OrderReadyConsumer implements OnModuleInit {
           this.logger.log(
             `Order ${orderId} ready: ${riders.length} rider(s) nearby ${JSON.stringify(riders)}`,
           );
+
+          for (const rider of riders) {
+            await this.notifyRider(rider.userId, {
+              orderId,
+              restaurantId: event.data.restaurantId,
+              distanceKm: rider.distanceKm,
+            });
+          }
         }
 
         channel.ack(msg);
@@ -57,5 +65,36 @@ export class OrderReadyConsumer implements OnModuleInit {
     });
 
     this.logger.log(`Listening on queue ${ORDER_READY_QUEUE}`);
+  }
+
+  private async notifyRider(
+    userId: number,
+    payload: { orderId: number; restaurantId: number; distanceKm: number },
+  ) {
+    try {
+      const response = await fetch(
+        `${this.config.getOrThrow<string>('REALTIME_SERVICE')}/internal/emit`,
+        {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-internal-key': this.config.getOrThrow<string>(
+              'INTERNAL_SERVICE_KEY',
+            ),
+          },
+          body: JSON.stringify({
+            room: `user:${userId}`,
+            event: 'order:available',
+            payload,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        this.logger.warn(`Notify rider ${userId} failed: ${response.status}`);
+      }
+    } catch {
+      this.logger.warn(`Notify rider ${userId} failed: realtime is down`);
+    }
   }
 }
