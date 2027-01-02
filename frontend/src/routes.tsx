@@ -11,6 +11,7 @@ import RestaurantOrders from "./order/RestaurantOrders.tsx";
 import AddRestaurant from "./restaurant/AddRestaurant.tsx";
 import MyRestaurants from "./restaurant/MyRestaurants.tsx";
 import RestaurantPage from "./restaurant/RestaurantPage.tsx";
+import RiderPage from "./rider/RiderPage.tsx";
 import SelectRole from "./pages/SelectRole.tsx";
 import type { User } from "./types.ts";
 
@@ -158,6 +159,15 @@ const AppRoutes = ({ user, setUser }: Props) => {
         element={
           <ProtectedRoute user={user}>
             <RestaurantOrders />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/rider"
+        element={
+          <ProtectedRoute user={user}>
+            <RiderPage />
           </ProtectedRoute>
         }
       />
