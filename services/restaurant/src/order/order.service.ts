@@ -24,6 +24,11 @@ const nextSellerStatus: Partial<Record<OrderStatus, OrderStatus>> = {
   preparing: 'ready_for_rider',
 };
 
+const nextRiderStatus: Partial<Record<OrderStatus, OrderStatus>> = {
+  rider_assigned: 'picked_up',
+  picked_up: 'delivered',
+};
+
 @Injectable()
 export class OrderService {
   constructor(
@@ -88,6 +93,41 @@ export class OrderService {
     }
 
     return { orderId, orderStatus: 'rider_assigned' };
+  }
+
+  async updateRiderStatus(
+    orderId: number,
+    riderUserId: number,
+    orderStatus: string,
+  ) {
+    if (!Number.isInteger(riderUserId)) {
+      throw new BadRequestException('riderUserId is required');
+    }
+
+    const order = await this.orderRepo.findOneBy({
+      id: orderId,
+      riderUserId,
+      status: true,
+    });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    const next = nextRiderStatus[order.orderStatus];
+
+    if (!next) {
+      throw new BadRequestException('Order can not be changed now');
+    }
+
+    if (orderStatus !== next) {
+      throw new BadRequestException(`Next status must be ${next}`);
+    }
+
+    order.orderStatus = next;
+    await this.orderRepo.save(order);
+
+    return { orderId, orderStatus: next };
   }
 
   async cancelExpiredOrders() {

@@ -27,4 +27,16 @@ export class OrderInternalController {
   ) {
     return this.orderService.assignRider(id, body.riderUserId, body.riderPhone);
   }
+
+  @Patch(':id/rider-status')
+  updateRiderStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { riderUserId: number; orderStatus: string },
+  ) {
+    return this.orderService.updateRiderStatus(
+      id,
+      body.riderUserId,
+      body.orderStatus,
+    );
+  }
 }
