@@ -231,6 +231,37 @@ export class RiderService {
     };
   }
 
+  async getCurrentOrder(user: TokenUser) {
+    const rider = await this.getMyProfile(user);
+
+    let response: Response;
+
+    try {
+      response = await fetch(
+        `${this.config.getOrThrow<string>('RESTAURANT_SERVICE')}/internal/orders/rider/${rider.userId}/current`,
+        {
+          headers: {
+            'x-internal-key': this.config.getOrThrow<string>(
+              'INTERNAL_SERVICE_KEY',
+            ),
+          },
+        },
+      );
+    } catch {
+      throw new BadGatewayException('Restaurant service unavailable');
+    }
+
+    if (!response.ok) {
+      const error = (await response.json()) as { message?: string };
+      throw new HttpException(
+        error.message ?? 'Could not load current order',
+        response.status,
+      );
+    }
+
+    return await response.json();
+  }
+
   async findNearbyRiders(latitude: number, longitude: number) {
     const riders = await this.riderRepo.findBy({
       isAvailable: true,

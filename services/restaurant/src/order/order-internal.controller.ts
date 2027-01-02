@@ -39,4 +39,11 @@ export class OrderInternalController {
       body.orderStatus,
     );
   }
+
+  @Get('rider/:riderUserId/current')
+  getRiderCurrentOrder(
+    @Param('riderUserId', ParseIntPipe) riderUserId: number,
+  ) {
+    return this.orderService.getRiderCurrentOrder(riderUserId);
+  }
 }

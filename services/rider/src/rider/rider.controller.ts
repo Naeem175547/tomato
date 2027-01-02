@@ -58,4 +58,9 @@ export class RiderController {
   ) {
     return this.riderService.updateOrderStatus(req.user, orderId, body);
   }
+
+  @Get('orders/current')
+  getCurrentOrder(@Req() req: AuthenticatedRequest) {
+    return this.riderService.getCurrentOrder(req.user);
+  }
 }

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { getDistance } from 'geolib';
-import { DataSource, IsNull, LessThan, Repository } from 'typeorm';
+import { DataSource, In, IsNull, LessThan, Repository } from 'typeorm';
 import { Address } from '../address/address.entity.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
@@ -128,6 +128,23 @@ export class OrderService {
     await this.orderRepo.save(order);
 
     return { orderId, orderStatus: next };
+  }
+
+  async getRiderCurrentOrder(riderUserId: number) {
+    const order = await this.orderRepo.findOne({
+      where: {
+        riderUserId,
+        orderStatus: In(['rider_assigned', 'picked_up']),
+        status: true,
+      },
+      relations: { items: true },
+    });
+
+    if (!order) {
+      throw new NotFoundException('No current order');
+    }
+
+    return order;
   }
 
   async cancelExpiredOrders() {
