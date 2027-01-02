@@ -69,10 +69,23 @@ export class OrderService {
   }
 
   async markOrderPaid(orderId: number) {
-    await this.orderRepo.update(
+    const result = await this.orderRepo.update(
       { id: orderId, paymentStatus: 'pending' },
       { paymentStatus: 'paid' },
     );
+
+    if (!result.affected) {
+      return;
+    }
+
+    const order = await this.orderRepo.findOneBy({ id: orderId });
+
+    if (order) {
+      this.realtime.emitToUser(order.userId, 'order:status', {
+        orderId,
+        paymentStatus: 'paid',
+      });
+    }
   }
 
   async assignRider(orderId: number, riderUserId: number, riderPhone: string) {
@@ -92,6 +105,15 @@ export class OrderService {
 
     if (!result.affected) {
       throw new ConflictException('Order is already taken or not ready');
+    }
+
+    const order = await this.orderRepo.findOneBy({ id: orderId });
+
+    if (order) {
+      this.realtime.emitToUser(order.userId, 'order:status', {
+        orderId,
+        orderStatus: 'rider_assigned',
+      });
     }
 
     return { orderId, orderStatus: 'rider_assigned' };
@@ -129,6 +151,11 @@ export class OrderService {
     order.orderStatus = next;
     await this.orderRepo.save(order);
 
+    this.realtime.emitToUser(order.userId, 'order:status', {
+      orderId,
+      orderStatus: next,
+    });
+
     return { orderId, orderStatus: next };
   }
 
@@ -150,15 +177,33 @@ export class OrderService {
   }
 
   async cancelExpiredOrders() {
+    const where = {
+      paymentStatus: 'pending' as const,
+      orderStatus: 'placed' as const,
+      expiresAt: LessThan(new Date()),
+      status: true,
+    };
+
+    const expired = await this.orderRepo.find({
+      where,
+      select: { id: true, userId: true },
+    });
+
+    if (expired.length === 0) {
+      return 0;
+    }
+
     const result = await this.orderRepo.update(
-      {
-        paymentStatus: 'pending',
-        orderStatus: 'placed',
-        expiresAt: LessThan(new Date()),
-        status: true,
-      },
+      { ...where, id: In(expired.map((o) => o.id)) },
       { orderStatus: 'cancelled' },
     );
+
+    for (const order of expired) {
+      this.realtime.emitToUser(order.userId, 'order:status', {
+        orderId: order.id,
+        orderStatus: 'cancelled',
+      });
+    }
 
     return result.affected ?? 0;
   }
