@@ -1,8 +1,10 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   UseGuards,
 } from '@nestjs/common';
 import { InternalKeyGuard } from '../common/guards/internal-key.guard.js';
@@ -16,5 +18,13 @@ export class OrderInternalController {
   @Get(':id/payment')
   getOrderForPayment(@Param('id', ParseIntPipe) id: number) {
     return this.orderService.getOrderForPayment(id);
+  }
+
+  @Patch(':id/assign-rider')
+  assignRider(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { riderUserId: number; riderPhone: string },
+  ) {
+    return this.orderService.assignRider(id, body.riderUserId, body.riderPhone);
   }
 }

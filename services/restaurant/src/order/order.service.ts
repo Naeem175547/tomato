@@ -1,12 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { getDistance } from 'geolib';
-import { DataSource, LessThan, Repository } from 'typeorm';
+import { DataSource, IsNull, LessThan, Repository } from 'typeorm';
 import { Address } from '../address/address.entity.js';
 import { CartItem } from '../cart/cart-item.entity.js';
 import type { TokenUser } from '../common/types/auth.types.js';
@@ -65,6 +66,28 @@ export class OrderService {
       { id: orderId, paymentStatus: 'pending' },
       { paymentStatus: 'paid' },
     );
+  }
+
+  async assignRider(orderId: number, riderUserId: number, riderPhone: string) {
+    if (!Number.isInteger(riderUserId) || typeof riderPhone !== 'string') {
+      throw new BadRequestException('riderUserId and riderPhone are required');
+    }
+
+    const result = await this.orderRepo.update(
+      {
+        id: orderId,
+        orderStatus: 'ready_for_rider',
+        riderUserId: IsNull(),
+        status: true,
+      },
+      { orderStatus: 'rider_assigned', riderUserId, riderPhone },
+    );
+
+    if (!result.affected) {
+      throw new ConflictException('Order is already taken or not ready');
+    }
+
+    return { orderId, orderStatus: 'rider_assigned' };
   }
 
   async cancelExpiredOrders() {
