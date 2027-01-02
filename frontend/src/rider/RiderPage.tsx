@@ -1,11 +1,18 @@
 import { Link } from "react-router-dom";
 import { useCurrentLocation } from "../hooks/useCurrentLocation.ts";
+import CurrentOrderCard from "./CurrentOrderCard.tsx";
+import { useCurrentRiderOrder } from "./hooks/useCurrentRiderOrder.ts";
 import { useRiderProfile } from "./hooks/useRiderProfile.ts";
 import { useUpdateAvailability } from "./hooks/useUpdateAvailability.ts";
 import RiderProfileForm from "./RiderProfileForm.tsx";
 
 const RiderPage = () => {
   const { rider, setRider, loading, error } = useRiderProfile();
+  const {
+    order,
+    loading: orderLoading,
+    error: orderError,
+  } = useCurrentRiderOrder();
   const { latitude, longitude, locationError, locating } = useCurrentLocation();
   const {
     updateAvailability,
@@ -98,6 +105,14 @@ const RiderPage = () => {
             )}
           </div>
         )}
+
+        {rider && orderLoading && (
+          <p className="text-gray-500">Loading current order...</p>
+        )}
+
+        {rider && orderError && <p className="text-red-500">{orderError}</p>}
+
+        {rider && order && <CurrentOrderCard order={order} />}
       </div>
     </div>
   );
